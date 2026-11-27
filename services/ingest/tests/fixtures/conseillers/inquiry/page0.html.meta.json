@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "inquiry",
+  "slug": "page0",
+  "url": "https://www.chambredesconseillers.ma/ar/%D9%84%D8%AC%D8%A7%D9%86-%D8%AA%D9%82%D8%B5%D9%8A-%D8%A7%D9%84%D8%AD%D9%82%D8%A7%D8%A6%D9%82",
+  "fetched_at": "2026-11-27T23:03:17.295359+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "f1c84241ee67f6050d7aabba0191d15a9ec1e54f056327b34fd3e0b9fa0fcc90",
+  "bytes": 29709
+}

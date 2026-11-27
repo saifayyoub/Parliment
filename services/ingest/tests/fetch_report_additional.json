@@ -1,0 +1,599 @@
+[
+  {
+    "source": "representants",
+    "page_type": "sittings_listing",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sittings_listing",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sittings_listing",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sittings_listing",
+    "slug": "page3",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=3",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sittings_listing",
+    "slug": "page4",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=4",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "committee_reports",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "committee_reports",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "committee_reports",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "committee_reports",
+    "slug": "page3",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86?page=3",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "committee_reports",
+    "slug": "page4",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86?page=4",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "bills",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "bills",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "bills",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "bills",
+    "slug": "page3",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=3",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "bills",
+    "slug": "page4",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=4",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "oral_questions",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "oral_questions",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "oral_questions",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "monthly_oral_questions",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9-%D8%A7%D9%84%D8%B4%D9%87%D8%B1%D9%8A%D8%A9?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "written_questions",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D9%8A%D8%A9?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "written_questions",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D9%8A%D8%A9?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "written_questions",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D9%8A%D8%A9?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "agenda",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/agenda?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "agenda",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/agenda?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "agenda",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/agenda?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "videos",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/webtv?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "videos",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/webtv?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "videos",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/webtv?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "fact_finding",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/almham-alasttlayt?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "fact_finding",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/almham-alasttlayt?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "fact_finding",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/almham-alasttlayt?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "inquiry",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/ljan-tqsy-alhqayq?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "inquiry",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/ljan-tqsy-alhqayq?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "inquiry",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/ljan-tqsy-alhqayq?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "official_gazette",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D8%B1%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9?page=0",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "official_gazette",
+    "slug": "page1",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D8%B1%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9?page=1",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "official_gazette",
+    "slug": "page2",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D8%B1%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9?page=2",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "legislature_archive",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/ar/arshyf-ada-mjls-alnwab-hsb-alwlayt-altshryyt",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sittings_archive",
+    "slug": "page0",
+    "url": "https://www.chambredesrepresentants.ma/%D8%A3%D8%B1%D8%B4%D9%8A%D9%81-%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "gazette_issue",
+    "slug": "issue-212",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D8%B1%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9/212",
+    "status": 200,
+    "bytes": 106635,
+    "sha256": "1ef7b2ef448c",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  {
+    "source": "representants",
+    "page_type": "committees",
+    "slug": "current",
+    "url": "https://www.chambredesrepresentants.ma/ar/PresidentsCommissions26-31",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "groups",
+    "slug": "current",
+    "url": "https://www.chambredesrepresentants.ma/ar/PresidentsGroupes26-31",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sitting_announcement",
+    "slug": "Seance201126",
+    "url": "https://www.chambredesrepresentants.ma/ar/Seance201126",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sitting_item",
+    "slug": "oral-questions-39",
+    "url": "https://www.chambredesrepresentants.ma/ar/seance-pleiniere/jlst-alasylt-alshfhyt-alasbwyt-39",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "sitting_item",
+    "slug": "budget-part2",
+    "url": "https://www.chambredesrepresentants.ma/ar/seance-pleiniere/jlst-mwmyt-mkhsst-llmnaqsht-alamt-lljz-althany-mn-mshrw-qanwn-almalyt-tqdym-tqaryr",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "oral_question_item",
+    "slug": "social-integration",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%88%D9%8A%D8%A9/arsa-mnzwmt-wtnyt-lttb-wtqyym-bramj-aladmaj-alajtmay",
+    "status": 200,
+    "bytes": 113700,
+    "sha256": "a948b9ade6c3",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  {
+    "source": "representants",
+    "page_type": "written_question_item",
+    "slug": "sports-facilities",
+    "url": "https://www.chambredesrepresentants.ma/ar/%D9%85%D8%B1%D8%A7%D9%82%D8%A8%D8%A9-%D8%A7%D9%84%D8%B9%D9%85%D9%84-%D8%A7%D9%84%D8%AD%D9%83%D9%88%D9%85%D9%8A/%D8%A7%D9%84%D8%A3%D8%B3%D9%80%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D9%8A%D8%A9/hwl-alkhsas-fy-albnyat-waltjhyzat-alryadyt-bmdynt-bwdhnyb",
+    "status": 200,
+    "bytes": 115419,
+    "sha256": "baa9783c87b3",
+    "content_type": "text/html; charset=UTF-8"
+  },
+  {
+    "source": "representants",
+    "page_type": "pdf",
+    "slug": "seance-132",
+    "url": "https://www.chambredesrepresentants.ma/sites/default/files/seances/132.pdf",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "pdf",
+    "slug": "seance-221",
+    "url": "https://www.chambredesrepresentants.ma/sites/default/files/seances/221.pdf",
+    "cached": true
+  },
+  {
+    "source": "representants",
+    "page_type": "pdf",
+    "slug": "modern-minutes-17",
+    "url": "https://www.chambredesrepresentants.ma/sites/default/files/seances/17-CDR23112026.pdf",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "legislation-page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=0&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "legislation-page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=0&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "legislation-page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=0&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "questions-page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=1&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "questions-page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=1&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "questions-page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=1&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "head-of-government-page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=2&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "head-of-government-page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=2&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "head-of-government-page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=2&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "public-policy-page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=3&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "public-policy-page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=3&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "public-policy-page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=3&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "special-page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=4&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "special-page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=4&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "sittings_listing",
+    "slug": "special-page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=4&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "bills",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "private_bills",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D9%85%D9%82%D8%AA%D8%B1%D8%AD%D8%A7%D8%AA-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86-0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "adopted_texts",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D9%86%D8%B5%D9%88%D8%B5-0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "questions_agenda",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AC%D8%AF%D9%88%D9%84%20%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D8%AC%D9%84%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9?field_trimestre_tid=All&page=0",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "questions_agenda",
+    "slug": "page1",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AC%D8%AF%D9%88%D9%84%20%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D8%AC%D9%84%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9?field_trimestre_tid=All&page=1",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "questions_agenda",
+    "slug": "page2",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AC%D8%AF%D9%88%D9%84%20%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D8%AC%D9%84%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9?field_trimestre_tid=All&page=2",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "questions_record",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D8%A7%D9%84%D8%A7%D8%B3%D8%A6%D9%84%D8%A9-%D8%A7%D9%84%D8%B4%D9%81%D9%87%D9%8A%D8%A9-%D9%88%D8%A7%D9%84%D9%83%D8%AA%D8%A7%D8%A8%D9%8A%D8%A9",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "inquiry",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D9%84%D8%AC%D8%A7%D9%86-%D8%AA%D9%82%D8%B5%D9%8A-%D8%A7%D9%84%D8%AD%D9%82%D8%A7%D8%A6%D9%82",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "public_policy",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%B3%D9%8A%D8%A7%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%85%D9%88%D9%85%D9%8A%D8%A9",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "thematic_reports",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AA%D9%82%D8%A7%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%B6%D9%88%D8%B9%D8%A7%D8%AA%D9%8A%D8%A9-%D8%A7%D9%84%D9%85%D8%A4%D9%82%D8%AA%D8%A9",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "committees",
+    "slug": "current",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%AA%D8%B1%D9%83%D9%8A%D8%A8%D8%A9-%D9%88-%D8%A3%D8%B4%D8%BA%D8%A7%D9%84-%D8%A7%D9%84%D9%84%D8%AC%D8%A7%D9%86",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "groups",
+    "slug": "2021-2027",
+    "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D9%81%D8%B1%D9%82-%D9%88%D8%A7%D9%84%D9%85%D8%AC%D9%85%D9%88%D8%B9%D8%A7%D8%AA-%D8%A7%D9%84%D8%A8%D8%B1%D9%84%D9%85%D8%A7%D9%86%D9%8A%D8%A9-2021-2027",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "official_gazette",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/bulletin_officiel",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "activity_report",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "videos",
+    "slug": "page0",
+    "url": "https://www.chambredesconseillers.ma/ar/video",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "pdf",
+    "slug": "archive-497",
+    "url": "https://www.chambredesconseillers.ma/docs/seances/archive-497.pdf",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "pdf",
+    "slug": "archive-283",
+    "url": "https://www.chambredesconseillers.ma/docs/seances/archive-283.pdf",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "pdf",
+    "slug": "current-2026-299",
+    "url": "https://www.chambredesconseillers.ma/docs/seances/2026-299.pdf",
+    "cached": true
+  },
+  {
+    "source": "conseillers",
+    "page_type": "pdf",
+    "slug": "current-2026295",
+    "url": "https://www.chambredesconseillers.ma/docs/seances/2026295.pdf",
+    "cached": true
+  }
+]

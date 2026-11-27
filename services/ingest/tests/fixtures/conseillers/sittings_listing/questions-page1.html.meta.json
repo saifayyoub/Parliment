@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "sittings_listing",
+  "slug": "questions-page1",
+  "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=1&page=1",
+  "fetched_at": "2026-11-27T23:01:53.835146+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "5dc95342a6ae83cce730ce06b55c18ef23ad2b98f6c31452692dd284a3293848",
+  "bytes": 142065
+}

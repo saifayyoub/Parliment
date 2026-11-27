@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "sittings_listing",
+  "slug": "legislation-page1",
+  "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=0&page=1",
+  "fetched_at": "2026-11-27T23:01:32.907866+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "55af2c989017553a91ef5fbee9ee26987b89cd70e02216e4c90b491333529620",
+  "bytes": 142057
+}

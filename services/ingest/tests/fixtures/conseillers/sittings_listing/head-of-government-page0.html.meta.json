@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "sittings_listing",
+  "slug": "head-of-government-page0",
+  "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=2&page=0",
+  "fetched_at": "2026-11-27T23:02:06.663225+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "14c7340c5acad420fa68c24e91555794d347e0a3122da96682d9296977deec69",
+  "bytes": 140325
+}

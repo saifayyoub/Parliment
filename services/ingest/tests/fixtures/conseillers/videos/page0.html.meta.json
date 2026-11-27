@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "videos",
+  "slug": "page0",
+  "url": "https://www.chambredesconseillers.ma/ar/video",
+  "fetched_at": "2026-11-27T23:04:32.122883+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "5ce8260fe4506b7ed9a6ad2e689f8f37d94ddc829c81f5701919d83f451f342f",
+  "bytes": 827680
+}

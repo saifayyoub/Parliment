@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "private_bills",
+  "slug": "page0",
+  "url": "https://www.chambredesconseillers.ma/ar/%D9%85%D9%82%D8%AA%D8%B1%D8%AD%D8%A7%D8%AA-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86-0",
+  "fetched_at": "2026-11-27T23:02:35.621646+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "858568f0a389eabe07bd918e86e4ba9dfeed0a15f3eb37763cb61983f7fa9ae7",
+  "bytes": 68258
+}

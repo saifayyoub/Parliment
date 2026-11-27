@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "questions_agenda",
+  "slug": "page1",
+  "url": "https://www.chambredesconseillers.ma/ar/%D8%AC%D8%AF%D9%88%D9%84%20%D8%A3%D8%B9%D9%85%D8%A7%D9%84%20%D8%AC%D9%84%D8%B3%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A3%D8%B3%D8%A6%D9%84%D8%A9?field_trimestre_tid=All&page=1",
+  "fetched_at": "2026-11-27T23:09:56.524186+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "fbe4b254b9321e8b9552466772c4ff0af34c261038f13921d1a097a727d04bc9",
+  "bytes": 49847
+}

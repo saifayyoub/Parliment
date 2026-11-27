@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "sittings_listing",
+  "slug": "public-policy-page1",
+  "url": "https://www.chambredesconseillers.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA?field_trimestre_tid=All&qt-jalassat_tabs=3&page=1",
+  "fetched_at": "2026-11-27T23:09:03.846454+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "1eaba2e69c2475337473c73adc50046a8657b491cbf66206a68681e06864e71f",
+  "bytes": 142065
+}

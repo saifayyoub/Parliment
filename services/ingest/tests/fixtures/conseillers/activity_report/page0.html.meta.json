@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "activity_report",
+  "slug": "page0",
+  "url": "https://www.chambredesconseillers.ma/%D8%AD%D8%B5%D9%8A%D9%84%D8%A9-%D9%85%D8%AC%D9%84%D8%B3-%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86",
+  "fetched_at": "2026-11-27T23:04:20.879581+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "de452860063b92f1063090299daffa72a1a83a07239c3965608e4be4c483401b",
+  "bytes": 75705
+}

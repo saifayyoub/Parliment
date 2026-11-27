@@ -1,0 +1,11 @@
+{
+  "source": "conseillers",
+  "page_type": "official_gazette",
+  "slug": "page0",
+  "url": "https://www.chambredesconseillers.ma/ar/bulletin_officiel",
+  "fetched_at": "2026-11-27T23:04:09.847965+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=utf-8",
+  "sha256": "cdcebb39572dd1feddcc4c2278aa5f272eed81dbb911f321e36b53baf270a9ed",
+  "bytes": 36110
+}
