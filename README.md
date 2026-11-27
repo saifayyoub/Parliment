@@ -4,20 +4,20 @@ Arabic-first, RTL web app for discovering Moroccan parliamentary sittings, agend
 minutes, videos, committee reports, questions, laws and activity reports, with direct
 links to official sources.
 
-> **Status:** Phase 0 source reconnaissance is in progress. No application code has been
-> written yet. See `PROGRESS.md` for the phase plan and live notes.
+> **Status:** Phase 1 web scaffold is complete; Phase 0 reconnaissance is complete.
+> See `PROGRESS.md` for the phase plans, working notes and summaries. The Python ingest
+> skeleton, admin override UI and Meilisearch remain deferred.
 
 ## Deployment target
 
 The web app is designed to be hosted on **Vercel**.
 
-- **Web:** Next.js App Router, TypeScript, Tailwind, shadcn/ui, `next-intl`
-  (Arabic default RTL + French), server components and ISR/revalidation.
+- **Web:** Next.js App Router, TypeScript, Tailwind, shadcn-style UI primitives,
+  `next-intl` (Arabic default RTL + French), server components and ISR/revalidation.
 - **Ingest:** the Python 3.12 scraper/OCR pipeline runs as a local/CI/self-hosted job,
   not inside the Vercel runtime. Vercel Cron may trigger lightweight refresh jobs only.
-- **Data/services:** runtime uses external managed Postgres, object storage for raw
-  PDFs/cache, and a managed search service. Provider selection requires explicit
-  approval before Phase 1.
+- **Data/services (approved):** Neon Postgres (pooled runtime connection), Vercel Blob
+  for raw PDF/HTML artifacts, and Postgres full-text search. Meilisearch is deferred.
 - **`docker-compose`:** local development only; it is not the Vercel deployment target.
 - **Secrets:** configured as Vercel environment variables; nothing sensitive in the repo.
 
@@ -25,11 +25,65 @@ Source-integrity rules: every record keeps an official source URL and fetch date
 original PDF is authoritative; unpublished values stay `null` and display
 `غير منشور / non publié`; corrections are admin overrides, never in-place edits.
 
+## Repository layout
+
+```text
+apps/web/                     Next.js app (pnpm workspace package "web")
+  src/app/[locale]/           Arabic/French server-rendered routes
+  src/components/             UI primitives and shared display components
+  src/data/                   Repository layer + fixture-backed preview data
+  src/db/                     Drizzle schema (src/db/schema.ts) and Neon HTTP client
+  drizzle/                    Generated SQL migrations (currently 0000_*.sql)
+  messages/                   Arabic and French UI strings
+services/ingest/tests/fixtures/  Verbatim official HTML/PDF captures + JSON sidecars
+research/                     Phase 0 polite capture/analysis helpers
+```
+
+## Local development
+
+Node 24+ and pnpm 11+ are expected.
+
+```bash
+pnpm install
+cp apps/web/.env.example apps/web/.env.local   # optional: add Neon + Blob credentials
+pnpm dev                                       # http://localhost:3000 → /ar
+```
+
+With no `DATABASE_URL`, pages render **fixture-backed sample data**: real values copied
+from the captured HTML/PDF files, with their real source URLs and capture timestamps.
+A banner marks these pages as sample data. Nothing is fabricated and no DB is required
+to preview the UI.
+
+Useful commands:
+
+```bash
+pnpm typecheck
+pnpm lint
+pnpm build
+pnpm db:generate     # generate SQL from apps/web/src/db/schema.ts
+pnpm db:migrate      # apply migrations using DATABASE_URL_UNPOOLED
+```
+
+Migrations must use the **direct (unpooled)** Neon URL; the app uses the pooled URL.
+Copy `apps/web/.env.example` to `apps/web/.env.local` and fill both values before
+running `pnpm db:migrate`.
+
+## Vercel deployment
+
+- Set the Vercel **Root Directory** to `apps/web` (or keep the repo root and let
+  `vercel.json` run `pnpm install` / `pnpm build`).
+- Add environment variables in Vercel: `DATABASE_URL` (pooled), `BLOB_READ_WRITE_TOKEN`,
+  and optionally `NEXT_PUBLIC_SITE_URL`. `DATABASE_URL_UNPOOLED` is only needed for
+  migrations, not for the running app.
+- Run migrations from a local machine or CI job using the unpooled URL. Do not run the
+  Python scraper inside a Vercel function.
+
 ## Documentation
 
 - `PROGRESS.md` — phase plans, working notes, summaries.
 - `SOURCES.md` — official site/section map and observed selectors/URLs.
-- `DECISIONS.md` — decisions and consequences, including Vercel hosting.
+- `DECISIONS.md` — decisions and consequences, including Vercel hosting and provider choice.
+- `DATA_MODEL.md` — proposed tables, provenance/override model and identity rules.
 - `services/ingest/tests/fixtures/` — verbatim raw HTML/PDF fixtures with `.meta.json` sidecars.
 
 ## Research tooling

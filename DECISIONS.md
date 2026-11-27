@@ -88,6 +88,23 @@ This file records decisions that shape the build. Date is `YYYY-MM-DD`.
   not depend on Vercel's ephemeral filesystem.
 - `README.md` will document the split: web app on Vercel, ingest as an external job.
 
+## 2026-11-28 — Approved managed stack: Neon + Vercel Blob + Postgres FTS
+
+**Decision:** Phase 1 targets **Neon Postgres** (pooled connection via `@neondatabase/serverless`),
+**Vercel Blob** for raw PDF/artifact storage, and **Postgres full-text search** for the first
+search implementation. **Meilisearch is deferred** until FTS proves insufficient.
+**Why:** User approved this setup on 2026-11-28. It keeps the Vercel runtime stateless and
+avoids an extra paid search service during scaffolding.
+**Consequences:**
+- `DATABASE_URL` (pooled Neon URL) and `BLOB_READ_WRITE_TOKEN` are the only required runtime
+  secrets; `vercel.json`/env docs list them without committing values.
+- Drizzle schema/migrations live in `apps/web/drizzle`; the Python ingest job will use the
+  same Postgres schema and write artifacts to Blob.
+- Search is implemented as SQL `tsvector`/`to_tsquery` queries behind a repository interface
+  so a future Meilisearch adapter can replace it without touching UI code.
+- Neon project provisioning may be done via the available Neon tooling; no other paid
+  service or new scraped domain is authorised.
+
 ## 2026-11-28 — No paid services or new domains without approval
 
 **Decision:** Do not add paid APIs, OCR vendors, paid hosting add-ons, or scrape new domains without asking first.

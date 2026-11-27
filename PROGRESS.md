@@ -87,3 +87,92 @@ Git was initialised and reconnaissance committed in five small commits:
 Remaining before Phase 1: get approval for managed Postgres/search/storage providers.
 Phase 1 will scaffold the Next.js App Router app with Arabic RTL + French `next-intl`
 from the start, with Vercel deployment in mind.
+
+---
+
+## Phase 1 — Vercel-ready web scaffold
+
+### Plan (written before starting)
+
+1. Record the approved managed stack (**Neon Postgres + Vercel Blob + Postgres FTS**,
+   Meilisearch deferred) in `DECISIONS.md` and `README.md`.
+2. Create a **pnpm workspace** (`pnpm-workspace.yaml`, root scripts) with the Next.js app in
+   `apps/web`; keep `services/ingest/` and `research/` untouched for now.
+3. Scaffold Next.js App Router + TypeScript + Tailwind + shadcn-style UI primitives:
+   locale-prefixed routes (`/[locale]`), Arabic default with `dir="rtl"`, French via
+   `next-intl`, SEO-friendly server components and ISR-friendly data boundaries.
+4. Add the Drizzle schema in `apps/web/drizzle` covering the core of `DATA_MODEL.md`
+   (`sources`, `chambers`, `legislatures`, `sittings`, `documents`, `questions`,
+   `gazette_issues`, `source_assertions`, `overrides`), plus a Postgres FTS index and a
+   first SQL migration. Use the Neon HTTP driver and a pooled `DATABASE_URL`.
+5. Add a data-access layer with a **fixture-backed fallback** for local preview when no
+   `DATABASE_URL` is set: only real values observed in the captured fixtures, with their
+   real source URLs and `fetched_at` from `.meta.json`; clearly labelled as sample data.
+   Never fabricate parliamentary values.
+6. Build minimal server-rendered pages: home, sittings list, sitting detail, questions and
+   gazette issues. Every record shows its official source link and fetch date; missing
+   values render `غير منشور / non publié` via a shared i18n-aware component.
+7. Add `vercel.json`, `.env.example`, updated README/deployment docs, then run
+   `pnpm typecheck`, `pnpm lint`, `pnpm build` and commit in small meaningful steps.
+8. Write the Phase 1 summary here with what was built, what is deferred, and the exact
+   commands used to verify it.
+
+Out of scope for Phase 1: the Python ingest skeleton, admin override UI, Meilisearch,
+OCR/full extraction, and any new external domain or paid service.
+
+### Summary
+
+Phase 1 is complete. The repository now has a Vercel-ready Next.js 16 App Router app in
+`apps/web`, with Arabic RTL as the default and French LTR via `next-intl` from day one.
+
+What was built:
+
+- pnpm workspace (`pnpm-workspace.yaml`, root scripts, `vercel.json`, committed lockfile).
+  Native dependency build scripts are explicitly allowed in `pnpm-workspace.yaml`.
+- Next.js App Router with server components, Tailwind 4 and shadcn-style UI primitives.
+  Locale routing is handled by `src/proxy.ts` (the Next 16 `proxy` convention; the
+  `createMiddleware(routing)` implementation is unchanged).
+- Drizzle schema in `apps/web/src/db/schema.ts` with 16 tables covering sources, chambers,
+  legislatures, sessions, sittings, documents, questions, gazette issues, source
+  assertions, overrides and bills, including Postgres FTS indexes. The first generated
+  migration is `apps/web/drizzle/0000_talented_lenny_balinger.sql`.
+- Neon HTTP runtime client using pooled `DATABASE_URL`, plus a data layer with a
+  fixture-backed fallback when no database is configured. Fallback values are copied only
+  from captured fixtures, with their observed URLs and fetch times, and are labelled as
+  sample data in the UI.
+- Server-rendered pages: home, sittings list and detail, questions, gazette, search,
+  `not-found`, `/api/health`, `robots.txt` and `sitemap.xml`. Every record card includes
+  its official source link and fetch date; missing values render through the shared
+  `ValueOrUnpublished` component as `غير منشور / non publié`.
+- Fixture fidelity fixes: unanswered questions keep `askedDate: null` and use observed
+  question bodies, the oral/written question URLs match the exact `.meta.json` URLs
+  (including the written-question tatweel variant), and the demo gazette sommaire is
+  explicitly labelled as an excerpt.
+
+Verification commands (from the repository root, 2026-11-28):
+
+```bash
+pnpm install --network-concurrency 4 --fetch-timeout 600000
+pnpm typecheck
+pnpm lint
+pnpm db:generate
+pnpm build
+```
+
+All five commands passed. `pnpm build` generated 14 static pages and, after renaming
+`src/middleware.ts` to `src/proxy.ts`, no longer emitted the deprecated-middleware
+warning. Runtime checks with `pnpm start` returned HTTP 200 for `/ar`, `/fr`,
+`/ar/sittings`, `/ar/questions`, `/ar/gazette`, `/ar/search?q=1597` and `/api/health`.
+The Arabic pages rendered `dir="rtl"`, French rendered `dir="ltr"`, official source
+links and sample-data notices were present, and unpublished values appeared as
+`غير منشور / non publié`.
+
+No `.env.local`, secret, or database migration was created or applied in this phase.
+Applying the generated DDL to the Neon branch still needs explicit approval.
+
+The scaffold was committed in focused steps: `5683e5d` workspace/config/lockfile,
+`45b121e` app/i18n/UI/data/pages, `e588ca7` generated migration. Documentation updates
+are committed separately. Nothing was pushed.
+
+Deferred to later phases: Python ingest skeleton aligned with `DATA_MODEL.md`, admin
+override UI, Meilisearch, OCR/full extraction, and any new domain or paid service.
