@@ -80,6 +80,10 @@ Documents written this phase:
 - `README.md` — project status and deployment split (web on Vercel, ingest external).
 - `research/` — polite capture, probe, summary, tab-analysis and one-time relabel helpers.
 
-Remaining before Phase 1: initialise git and commit reconnaissance in small commits, then
-get approval for managed Postgres/search/storage providers. Phase 1 will scaffold the
-Next.js App Router app with Arabic RTL + French `next-intl` from the start.
+Git was initialised and reconnaissance committed in five small commits:
+`8d54a52` docs, `b8d4450` research helpers, `ae1a676` Representants fixtures,
+`646b4bb` Conseillers fixtures + fetch manifests, `af8547f` byte-exact fixture attributes.
+
+Remaining before Phase 1: get approval for managed Postgres/search/storage providers.
+Phase 1 will scaffold the Next.js App Router app with Arabic RTL + French `next-intl`
+from the start, with Vercel deployment in mind.
