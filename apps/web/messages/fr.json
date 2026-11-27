@@ -1,0 +1,98 @@
+{
+  "app": {
+    "title": "Barlamane | Séances et rapports parlementaires",
+    "tagline": "Séances et rapports de la Chambre des représentants et de la Chambre des conseillers, avec liens officiels et dates de vérification"
+  },
+  "nav": {
+    "home": "Accueil",
+    "sittings": "Séances",
+    "questions": "Questions",
+    "gazette": "Bulletin officiel",
+    "search": "Recherche",
+    "skipToContent": "Aller au contenu"
+  },
+  "common": {
+    "officialSource": "Source officielle",
+    "source": "Lien officiel",
+    "fetchedAt": "Date de vérification",
+    "notPublished": "non publié",
+    "sampleData": "Données d'exemple issues des captures",
+    "sampleNotice": "Aucune connexion à la base de données. Ces valeurs proviennent des captures réelles conservées telles quelles ; elles ne constituent pas un registre parlementaire complet.",
+    "viewOriginal": "Ouvrir la source originale",
+    "chamber": "Chambre",
+    "date": "Date",
+    "number": "Numéro",
+    "president": "Président de séance",
+    "agenda": "Ordre du jour",
+    "minutes": "Procès-verbal",
+    "document": "Document",
+    "subject": "Sujet",
+    "questionNumber": "Numéro de la question",
+    "askedDate": "Date de la question",
+    "questionText": "Texte de la question",
+    "answerDate": "Date de réponse",
+    "answerText": "Texte de la réponse",
+    "ministry": "Ministère concerné",
+    "issueNumber": "Numéro",
+    "publishedDate": "Date de publication",
+    "index": "Sommaire",
+    "indexExcerpt": "Extrait du sommaire",
+    "back": "Retour à la liste",
+    "all": "Tous",
+    "readMore": "Détails"
+  },
+  "home": {
+    "kicker": "Parlement marocain",
+    "heroTitle": "Toutes les séances, au même endroit",
+    "heroText": "Parcourez les séances des deux chambres, les questions et le bulletin officiel. Chaque fiche porte le lien vers la source officielle et la date de vérification du texte original.",
+    "browseSittings": "Voir les séances",
+    "browseQuestions": "Voir les questions",
+    "latestTitle": "Dernières fiches",
+    "principlesTitle": "Règles de publication",
+    "principles": [
+      "Le texte original fait foi ; les valeurs ne sont pas modifiées ; les corrections sont enregistrées séparément.",
+      "Les valeurs non publiées restent visibles telles quelles : non publié.",
+      "Les liens officiels sont repris de la source et jamais construits à partir des numéros de séance."
+    ]
+  },
+  "sittings": {
+    "title": "Séances plénières",
+    "subtitle": "Séances des deux chambres avec ordre du jour et procès-verbaux.",
+    "searchLabel": "Rechercher dans les séances",
+    "searchPlaceholder": "Mot-clé dans le titre ou l'ordre du jour",
+    "searchButton": "Rechercher",
+    "empty": "Aucune séance correspondante pour le moment.",
+    "detailTitle": "Détail de la séance",
+    "relatedDocuments": "Documents associés"
+  },
+  "questions": {
+    "title": "Questions parlementaires",
+    "subtitle": "Questions orales et écrites, avec les dates de réponse telles que publiées par les sources officielles.",
+    "empty": "Aucune question publiée pour le moment."
+  },
+  "gazette": {
+    "title": "Bulletin officiel de la Chambre",
+    "subtitle": "Numéros publiés avec date de parution, sommaire et fichier officiel.",
+    "empty": "Aucun numéro publié pour le moment."
+  },
+  "search": {
+    "title": "Rechercher dans les registres",
+    "placeholder": "Rechercher une séance, une question ou un numéro",
+    "button": "Rechercher",
+    "empty": "Aucun résultat. Essayez un autre mot-clé.",
+    "results": "résultat(s)",
+    "types": {
+      "sitting": "Séance",
+      "question": "Question",
+      "gazette": "Numéro du bulletin"
+    }
+  },
+  "footer": {
+    "note": "Contenu indépendant des deux chambres ; les liens officiels font foi."
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "text": "Le lien demandé n'est pas disponible.",
+    "home": "Retour à l'accueil"
+  }
+}

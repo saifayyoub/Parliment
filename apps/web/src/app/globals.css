@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #11231d;
+  --color-mint: #12664f;
+  --color-mint-soft: #e7f2ed;
+  --color-sand: #f7f5ef;
+  --color-line: #d9ded8;
+  --color-muted: #5b6b64;
+  --font-sans: "Segoe UI", "Noto Kufi Arabic", "Noto Sans Arabic", Tahoma, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-sand);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  min-height: 100vh;
+}
+
+a {
+  text-decoration: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-mint);
+  outline-offset: 2px;
+}
+
+.prose-ar {
+  line-height: 1.9;
+}
