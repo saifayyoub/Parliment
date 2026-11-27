@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "committees",
+  "slug": "current",
+  "url": "https://www.chambredesrepresentants.ma/ar/PresidentsCommissions26-31",
+  "fetched_at": "2026-11-27T23:01:14.501038+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "e35de41289fc910a11609fbfbe9ef5af56618a357569df659c0336eee8906441",
+  "bytes": 124458
+}

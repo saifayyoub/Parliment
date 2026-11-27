@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "videos",
+  "slug": "page1",
+  "url": "https://www.chambredesrepresentants.ma/ar/webtv?page=1",
+  "fetched_at": "2026-11-27T23:01:05.918481+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "916a546329e943ce3eddabd9cedc5f83337d239ed99e9cad0b75b040e2f515a1",
+  "bytes": 132409
+}

@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "agenda",
+  "slug": "page2",
+  "url": "https://www.chambredesrepresentants.ma/ar/agenda?page=2",
+  "fetched_at": "2026-11-27T23:07:56.777528+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "6c293c89ff2d429f672545bbf0424d45582ac88605e4db2031f3ae59339028c0",
+  "bytes": 98053
+}

@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "sittings_listing",
+  "slug": "page0",
+  "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D9%84%D8%B3%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9?page=0",
+  "fetched_at": "2026-11-27T23:00:36.815148+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "35a6a0cb0c1d0eb8872abf7e505d3878b3112903617dc4cc725fc7f3cf00c051",
+  "bytes": 125877
+}

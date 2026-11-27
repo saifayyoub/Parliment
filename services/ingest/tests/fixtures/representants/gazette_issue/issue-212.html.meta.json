@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "gazette_issue",
+  "slug": "issue-212",
+  "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AC%D8%B1%D9%8A%D8%AF%D8%A9-%D8%A7%D9%84%D8%B1%D8%B3%D9%85%D9%8A%D8%A9/212",
+  "fetched_at": "2026-11-27T23:14:01.293860+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "1ef7b2ef448c25b5d9addb186e040204c139b4c6b442abd5617d44b2e5b9a946",
+  "bytes": 106635
+}

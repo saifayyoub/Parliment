@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "fact_finding",
+  "slug": "page0",
+  "url": "https://www.chambredesrepresentants.ma/ar/almham-alasttlayt?page=0",
+  "fetched_at": "2026-11-27T23:01:07.042788+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "95f73adcb9dd1fec15eb44fcdcbca87c7e9fffab0c408ddaa24133ebade8a9ae",
+  "bytes": 121177
+}

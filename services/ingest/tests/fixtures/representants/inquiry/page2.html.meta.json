@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "inquiry",
+  "slug": "page2",
+  "url": "https://www.chambredesrepresentants.ma/ar/ljan-tqsy-alhqayq?page=2",
+  "fetched_at": "2026-11-27T23:08:04.606400+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "3b28a2aba60f4941e259014f6cb5591f539edf849bed366311dd00babc7b2950",
+  "bytes": 114413
+}

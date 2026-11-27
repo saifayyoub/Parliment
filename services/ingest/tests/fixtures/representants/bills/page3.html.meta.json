@@ -1,0 +1,11 @@
+{
+  "source": "representants",
+  "page_type": "bills",
+  "slug": "page3",
+  "url": "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9/%D9%85%D8%B4%D8%A7%D8%B1%D9%8A%D8%B9-%D8%A7%D9%84%D9%82%D9%88%D8%A7%D9%86%D9%8A%D9%86?page=3",
+  "fetched_at": "2026-11-27T23:07:38.009652+00:00",
+  "status": 200,
+  "content_type": "text/html; charset=UTF-8",
+  "sha256": "b5449aa262b8ecee39e6ad10146dc4fbdd70380fb9c8fc19bcec4665c75ab45d",
+  "bytes": 108652
+}
