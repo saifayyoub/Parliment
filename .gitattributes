@@ -1,0 +1,3 @@
+# Fixtures are verbatim bytes: never normalise line endings.
+services/ingest/tests/fixtures/** -text
+*.pdf binary
