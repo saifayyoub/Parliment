@@ -433,4 +433,11 @@ source links and fetch dates.
   repository or a file. Vercel reported "Added Environment Variable successfully". The
   dashboard redeploy button did not start a build, so a new Git push is used to deploy with
   that variable. `BLOB_READ_WRITE_TOKEN` is still not available, so the load remains paused.
+- After the Git deployment with `DATABASE_URL`, the production `/api/health` returned
+  `{"ok":true,"database":"connected","loaded":false,"counts":{"sittings":0,...}}`, and all six
+  main routes still rendered with the sample-data banner, confirming the empty-database
+  fallback works in production.
+- The sample-data notice in both locales was reworded from "no database connection" to "the
+  official data has not been loaded yet", which is accurate both with and without a DB URL.
+  `pnpm typecheck`, `pnpm lint` and `pnpm build` still pass.
 - No database connection string, Blob token, `.env*` file or secret was added to the repo.

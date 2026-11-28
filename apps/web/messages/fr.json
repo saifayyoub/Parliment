@@ -17,7 +17,7 @@
     "fetchedAt": "Date de vérification",
     "notPublished": "non publié",
     "sampleData": "Données d'exemple issues des captures",
-    "sampleNotice": "Aucune connexion à la base de données. Ces valeurs proviennent des captures réelles conservées telles quelles ; elles ne constituent pas un registre parlementaire complet.",
+    "sampleNotice": "Les données officielles ne sont pas encore chargées. Ces valeurs proviennent des captures réelles conservées telles quelles ; elles ne constituent pas un registre parlementaire complet.",
     "viewOriginal": "Ouvrir la source originale",
     "chamber": "Chambre",
     "date": "Date",
