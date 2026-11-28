@@ -176,3 +176,83 @@ are committed separately. Nothing was pushed.
 
 Deferred to later phases: Python ingest skeleton aligned with `DATA_MODEL.md`, admin
 override UI, Meilisearch, OCR/full extraction, and any new domain or paid service.
+
+---
+
+## Phase 2 — Python ingest skeleton
+
+### Plan (written before starting)
+
+1. Add a Python 3.12 package under `services/ingest/` with a CLI that can run **offline**
+   against the verbatim fixtures; no live fetch, DB connection, Blob token or env file is
+   required for development or tests.
+2. Implement fixture loading with SHA-256/byte verification against `.meta.json` sidecars.
+   Every parsed record must carry the observed `source_url` and `fetched_at`; no URL is
+   ever constructed from IDs or filenames.
+3. Add polite fetcher scaffolding that reuses the Phase 0 User-Agent and per-host delays
+   (≥1.5 s Representants, ≥10.5 s Conseillers), refuses `/search/`, `/admin/` and
+   `/user/*`, and stays sequential. Do not call it from tests.
+4. Add parsers for the captured page types we can verify now: Representants sitting item,
+   question item and gazette issue; Conseillers pane-specific sitting listings. Normalize
+   Arabic digits/dates and unanswered phrases to `NULL`; preserve raw text in assertions.
+5. Add PDF text extraction as an explicit quality/OCR-flagged step, not a source of
+   invented values. Mark low-confidence extractions `needs_review`.
+6. Define `ArtifactStore` and `DatabaseWriter` protocols plus a dry-run writer that emits
+   a JSON report matching the Drizzle schema. A real Postgres/Blob writer remains an
+   optional adapter; no DDL or env files are created in this phase.
+7. Add stdlib `unittest` tests over the real fixtures, a short `services/ingest/README.md`,
+   and commit in small focused steps. Then record the Phase 2 summary here.
+
+### Summary
+
+Phase 2 is complete. `services/ingest/` now contains a Python 3.12 package that parses the
+verbatim fixtures offline and emits a provenance-complete dry-run report. `python -m
+barlamane_ingest` works through the added `__main__.py`; no live fetch, database, Blob token
+or env file is needed. Fixture bytes are checked against their `.meta.json` SHA-256 and byte
+count before parsing, and every record carries the observed `source_url` and `fetched_at`.
+URLs are resolved only from observed `href`s, never from sitting numbers or filenames.
+
+What was built:
+
+- Package config, normalized dataclasses following `apps/web/src/db/schema.ts`, conservative
+  Arabic digit/date normalization, and unanswered-phrase handling (`لم يجب عنه بعد` becomes
+  `unanswered` with `asked_date`/`answer_date`/`answer_text_ar` as `NULL`).
+- Fixture loader with sidecar integrity checks and a sequential polite fetcher scaffold
+  (Representants ≥1.5 s, Conseillers ≥10.5 s, sequential only, `/search/`, `/admin/` and
+  `/user/*` refused). The fetcher is never called by tests.
+- Representants sitting-item, question-item and gazette-issue parsers; Conseillers
+  quicktab-aware listing parser that distinguishes all five panes in one response.
+- PDF extraction with explicit quality flags. It never invents structured values: two scanned
+  PDFs have no extractable text, five have `low` quality, all have `ocr_applied = false` and
+  `needs_review = true`, and three carry reversed/garbled-Arabic review warnings.
+- `ArtifactStore` / `DatabaseWriter` protocols plus `DryRunArtifactStore` and
+  `JsonReportWriter`. Vercel Blob and Postgres writers are explicit placeholders, not wired.
+
+Verification commands (from `services/ingest`, 2026-11-28):
+
+```bash
+python -m unittest discover -s tests -v
+python -m barlamane_ingest --out C:\Users\pc\AppData\Local\Temp\opencode\barlamane-dry-run.json
+python -m barlamane_ingest --include-pdf-text --out C:\Users\pc\AppData\Local\Temp\opencode\barlamane-dry-run-pdf.json
+```
+
+Results:
+
+- `Ran 11 tests in 9.880s` — `OK`.
+- Dry run: `mode=fixture`, 84 artifacts, 149 sittings, 2 questions, 1 gazette issue,
+  737 documents, 3716 assertions and 603 warnings (588 duplicate identities skipped and
+  15 rows without an observed official URL; all surfaced for review).
+- PDF run: 7 extractions; text lengths `0, 0, 179092, 54783, 147159, 246192, 117258`;
+  qualities `unverified` for the two empty extractions and `low` for the rest; every row
+  has `ocr_applied=false`, `needs_review=true`, and no authoritative field was inferred.
+- The first CLI smoke test failed with `No module named barlamane_ingest.__main__`; adding
+  that module fixed it and both report files were generated in the approved temp directory.
+
+No live fetch, database connection, DDL application, Blob upload, secret or `.env*` file was
+created or used. The generated web migration remains unapplied. Implementation was committed
+in focused steps: `80fbea0` package core/fixture integrity, `3d5a414` parsers/pipeline/CLI,
+`9978ead` tests and offline usage docs. Documentation updates are committed separately.
+Nothing was pushed.
+
+Deferred to later phases: live robots-aware fetching, Blob/Postgres adapters, OCR/full PDF
+field extraction, admin override UI, Meilisearch, and any new domain or paid service.

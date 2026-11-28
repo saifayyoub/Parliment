@@ -4,9 +4,10 @@ Arabic-first, RTL web app for discovering Moroccan parliamentary sittings, agend
 minutes, videos, committee reports, questions, laws and activity reports, with direct
 links to official sources.
 
-> **Status:** Phase 1 web scaffold is complete; Phase 0 reconnaissance is complete.
-> See `PROGRESS.md` for the phase plans, working notes and summaries. The Python ingest
-> skeleton, admin override UI and Meilisearch remain deferred.
+> **Status:** Phase 2 offline ingest skeleton is complete; Phase 1 web scaffold and
+> Phase 0 reconnaissance are complete. See `PROGRESS.md` for the phase plans, working
+> notes and summaries. Live fetching, Blob/Postgres adapters, OCR/full extraction, admin
+> override UI and Meilisearch remain deferred.
 
 ## Deployment target
 
@@ -35,7 +36,8 @@ apps/web/                     Next.js app (pnpm workspace package "web")
   src/db/                     Drizzle schema (src/db/schema.ts) and Neon HTTP client
   drizzle/                    Generated SQL migrations (currently 0000_*.sql)
   messages/                   Arabic and French UI strings
-services/ingest/tests/fixtures/  Verbatim official HTML/PDF captures + JSON sidecars
+services/ingest/              Python 3.12 offline ingest skeleton and fixture tests
+  tests/fixtures/             Verbatim official HTML/PDF captures + JSON sidecars
 research/                     Phase 0 polite capture/analysis helpers
 ```
 
@@ -68,6 +70,19 @@ Migrations must use the **direct (unpooled)** Neon URL; the app uses the pooled 
 Copy `apps/web/.env.example` to `apps/web/.env.local` and fill both values before
 running `pnpm db:migrate`.
 
+### Offline ingest
+
+The Python package needs no network, database, Blob token or env file for development:
+
+```bash
+cd services/ingest
+python -m unittest discover -s tests -v
+python -m barlamane_ingest --out <path-outside-the-repo>/dry-run-report.json
+python -m barlamane_ingest --include-pdf-text --out <path-outside-the-repo>/dry-run-report-pdf.json
+```
+
+See `services/ingest/README.md` for the current scope and explicit non-goals.
+
 ## Vercel deployment
 
 - Set the Vercel **Root Directory** to `apps/web` (or keep the repo root and let
@@ -84,6 +99,7 @@ running `pnpm db:migrate`.
 - `SOURCES.md` — official site/section map and observed selectors/URLs.
 - `DECISIONS.md` — decisions and consequences, including Vercel hosting and provider choice.
 - `DATA_MODEL.md` — proposed tables, provenance/override model and identity rules.
+- `services/ingest/README.md` — offline ingest usage and current limits.
 - `services/ingest/tests/fixtures/` — verbatim raw HTML/PDF fixtures with `.meta.json` sidecars.
 
 ## Research tooling
