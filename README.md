@@ -87,8 +87,11 @@ See `services/ingest/README.md` for the current scope and explicit non-goals.
 
 ## Vercel deployment
 
-- Import this repository into Vercel. Set the Vercel **Root Directory** to `apps/web`
-  (or keep the repo root and let `vercel.json` run `pnpm install` / `pnpm build`).
+- Import this repository into Vercel and set **Root Directory** to `apps/web`. The root
+  `package.json` is only a pnpm workspace manifest and has no `next` dependency, so Vercel
+  must point at `apps/web/package.json` (which has it) or it will report
+  "No Next.js version detected". The app-level `apps/web/vercel.json` pins the framework,
+  install command and build command for that directory.
 - Add environment variables in the Vercel dashboard:
   - `DATABASE_URL` — Neon **pooled** URL (hostname contains `-pooler`), used by the app.
   - `BLOB_READ_WRITE_TOKEN` — Vercel Blob read/write token, used by the external ingest job.
