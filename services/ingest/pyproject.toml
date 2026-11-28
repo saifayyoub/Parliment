@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "barlamane-ingest"
+version = "0.1.0"
+description = "Offline-first, provenance-preserving ingest skeleton for Barlamane Hub"
+requires-python = ">=3.12"
+dependencies = [
+  "beautifulsoup4>=4.12,<5",
+  "lxml>=5,<6",
+  "pypdf>=5,<7",
+]
+
+[project.optional-dependencies]
+db = ["psycopg[binary]>=3.2,<4"]
+
+[project.scripts]
+barlamane-ingest = "barlamane_ingest.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["barlamane_ingest*"]
