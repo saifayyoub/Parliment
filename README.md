@@ -105,7 +105,9 @@ See `services/ingest/README.md` for the current scope and explicit non-goals.
   documents, 2 questions, 1 gazette issue and 3716 additive assertions.
 - Verify `/ar`, `/fr`, `/ar/sittings`, `/ar/questions`, `/ar/gazette` and
   `/ar/search?q=1597` against the loaded database. Until the load is done, pages fall back
-  to fixture-backed preview data with a visible sample-data banner.
+  to fixture-backed preview data with a visible sample-data banner, even if `DATABASE_URL` is
+  set but the database has no records yet. `/api/health` reports `database: "connected"`,
+  `loaded` and record counts once the URL is valid, or `fixture-fallback` when it is absent.
 - Do not run the Python scraper inside a Vercel function.
 
 ## Documentation

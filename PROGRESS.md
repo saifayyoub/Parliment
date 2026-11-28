@@ -401,3 +401,29 @@ source links and fetch dates.
 - `DATABASE_URL` (pooled), `BLOB_READ_WRITE_TOKEN` and optional `NEXT_PUBLIC_SITE_URL`
   are still to be configured in Vercel. No Blob token exists in-process, so the load remains
   paused.
+
+## Database-ready deployment hardening
+
+### Plan (written before starting)
+
+1. Keep the fixture preview honest when `DATABASE_URL` is configured but the controlled load
+   has not written any public records yet: fall back to fixtures with the visible sample-data
+   banner instead of rendering empty pages.
+2. Make `/api/health` report actual database connectivity and record counts without exposing
+   any connection details or secrets.
+3. Run `pnpm typecheck`, `pnpm lint` and `pnpm build`, then commit and push so Vercel builds
+   the hardened app.
+
+### Summary (2026-11-28)
+
+- `apps/web/src/data/repository.ts` now checks whether sittings, questions or gazette issues
+  exist before treating an empty result as real data. When the database is configured but no
+  records are loaded, sittings, questions, gazette and search use the captured fixtures and
+  keep `isDemo: true`, so the sample-data banner stays visible. Once the load writes records,
+  empty search results stay genuinely empty instead of falling back.
+- `/api/health` now returns `database: "fixture-fallback"` when no URL is set, `connected`
+  with `loaded` and record counts when queries succeed, and HTTP 503 with a generic error when
+  the database cannot be queried. No connection string is included in any response.
+- Verification: `pnpm typecheck`, `pnpm lint` and `pnpm build` all passed. The production
+  build generated the same 14 static pages and kept `/api/health` and search dynamic.
+- No database connection string, Blob token, `.env*` file or secret was added to the repo.

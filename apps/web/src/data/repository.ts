@@ -66,6 +66,16 @@ function demoResult<T>(items: T[]): DataResult<T> {
   return { items, isDemo: true };
 }
 
+/** True once the controlled ingest has written any public records to the database. */
+async function databaseHasRecords(db: NonNullable<ReturnType<typeof getDb>>) {
+  const tables = [sittings, questions, gazetteIssues];
+  for (const table of tables) {
+    const rows = await db.select({ id: table.id }).from(table).limit(1);
+    if (rows.length > 0) return true;
+  }
+  return false;
+}
+
 export async function listSittings(): Promise<DataResult<SittingRecord>> {
   const db = getDb();
   if (!db) return demoResult(demoSittings);
@@ -90,6 +100,7 @@ export async function listSittings(): Promise<DataResult<SittingRecord>> {
       .leftJoin(chambers, eq(sittings.chamberId, chambers.id))
       .orderBy(desc(sittings.sittingDate))
       .limit(50);
+    if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoSittings);
     const docs = await sittingDocumentsFor(db);
 
     return {
@@ -205,6 +216,7 @@ export async function listQuestions(): Promise<DataResult<QuestionRecord>> {
       .leftJoin(chambers, eq(questions.chamberId, chambers.id))
       .orderBy(desc(questions.askedDate))
       .limit(50);
+    if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoQuestions);
     return {
       isDemo: false,
       items: rows.map((row) => {
@@ -256,6 +268,7 @@ export async function listGazetteIssues(): Promise<DataResult<GazetteRecord>> {
       .leftJoin(documents, eq(gazetteIssues.documentId, documents.id))
       .orderBy(desc(gazetteIssues.publishedDate))
       .limit(50);
+    if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoGazetteIssues);
     return {
       isDemo: false,
       items: rows.map((row) => {
@@ -291,7 +304,7 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
   const clean = query.trim();
   if (!clean) return { items: [], isDemo: false };
   const db = getDb();
-  if (!db) {
+  if (!db || !(await databaseHasRecords(db))) {
     const needle = clean.toLocaleLowerCase();
     const items: SearchRecord[] = [
       ...demoSittings.filter((s) =>
