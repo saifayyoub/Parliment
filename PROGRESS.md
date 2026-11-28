@@ -426,4 +426,11 @@ source links and fetch dates.
   the database cannot be queried. No connection string is included in any response.
 - Verification: `pnpm typecheck`, `pnpm lint` and `pnpm build` all passed. The production
   build generated the same 14 static pages and kept `/api/health` and search dynamic.
+  Deployment `7c725dd` finished as Ready, and `/api/health` on its URL reported
+  `fixture-fallback` as expected before any environment variable was set.
+- The pooled Neon URL for branch `barlamane-hub-phase1` was then added as the Vercel
+  **Production** secret `DATABASE_URL` through the dashboard, without writing it to the
+  repository or a file. Vercel reported "Added Environment Variable successfully". The
+  dashboard redeploy button did not start a build, so a new Git push is used to deploy with
+  that variable. `BLOB_READ_WRITE_TOKEN` is still not available, so the load remains paused.
 - No database connection string, Blob token, `.env*` file or secret was added to the repo.
