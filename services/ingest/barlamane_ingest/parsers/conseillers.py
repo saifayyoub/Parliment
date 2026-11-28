@@ -83,6 +83,7 @@ def parse_sittings_listing(fixture: LoadedFixture) -> ParseResult:
                 source_url=source_url or minutes_url or "",
                 source_fetched_at=fixture.fetched_at,
                 raw_sha256=fixture.sha256,
+                entity_ref=f"{fixture.slug}:{pane_id}:{official_number}",
                 extraction_quality="medium",
                 needs_review=True,
                 documents=row_documents,

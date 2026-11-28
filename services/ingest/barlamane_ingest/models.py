@@ -73,6 +73,7 @@ class SittingRecord:
     source_url: str
     source_fetched_at: str
     raw_sha256: str
+    entity_ref: str = ""
     official_number: int | None = None
     official_label_ar: str | None = None
     sitting_date: str | None = None
@@ -95,6 +96,7 @@ class QuestionRecord:
     source_url: str
     source_fetched_at: str
     raw_sha256: str
+    entity_ref: str = ""
     official_number: int | None = None
     subject_ar: str | None = None
     body_ar: str | None = None
@@ -115,6 +117,7 @@ class GazetteRecord:
     source_url: str
     source_fetched_at: str
     raw_sha256: str
+    entity_ref: str = ""
     published_date: str | None = None
     index_text_ar: str | None = None
     extraction_quality: str = "high"

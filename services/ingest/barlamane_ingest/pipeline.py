@@ -10,6 +10,7 @@ from .extract import extract_pdf_text
 from .fixtures import iter_fixtures
 from .models import IngestReport, RawArtifact
 from .parsers import conseillers, representants
+from .store import ArtifactStore
 
 
 def _dedupe_sittings(report: IngestReport) -> None:
@@ -31,6 +32,7 @@ def run_fixture_ingest(
     root: Path | None = None,
     *,
     include_pdf_text: bool = False,
+    artifact_store: ArtifactStore | None = None,
 ) -> IngestReport:
     fixture_root = root or DEFAULT_FIXTURE_ROOT
     report = IngestReport(
@@ -40,6 +42,7 @@ def run_fixture_ingest(
     )
 
     for fixture in iter_fixtures(fixture_root):
+        storage_uri = artifact_store.put(fixture) if artifact_store is not None else None
         report.raw_artifacts.append(
             RawArtifact(
                 source=fixture.source,
@@ -49,7 +52,7 @@ def run_fixture_ingest(
                 content_type=fixture.content_type,
                 fetched_at=fixture.fetched_at,
                 http_status=fixture.http_status,
-                storage_uri=None,
+                storage_uri=storage_uri,
             )
         )
 

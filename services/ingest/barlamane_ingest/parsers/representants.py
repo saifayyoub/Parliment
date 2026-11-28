@@ -101,6 +101,7 @@ def parse_sitting_item(fixture: LoadedFixture) -> ParseResult:
         source_url=fixture.url,
         source_fetched_at=fixture.fetched_at,
         raw_sha256=fixture.sha256,
+        entity_ref=fixture.slug,
         extraction_quality="medium",
         needs_review=True,
         documents=documents,
@@ -185,6 +186,7 @@ def parse_question_item(fixture: LoadedFixture, question_type: str) -> ParseResu
         source_url=fixture.url,
         source_fetched_at=fixture.fetched_at,
         raw_sha256=fixture.sha256,
+        entity_ref=fixture.slug,
         extraction_quality="high" if number and subject and body_ar else "medium",
         needs_review=not bool(number and subject and body_ar),
     )
@@ -253,6 +255,7 @@ def parse_gazette_issue(fixture: LoadedFixture) -> ParseResult:
         source_url=fixture.url,
         source_fetched_at=fixture.fetched_at,
         raw_sha256=fixture.sha256,
+        entity_ref=fixture.slug,
         extraction_quality="high" if published_date and index_text and document else "medium",
         needs_review=not bool(published_date and index_text and document),
     )
