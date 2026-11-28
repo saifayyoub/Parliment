@@ -4,11 +4,12 @@ Arabic-first, RTL web app for discovering Moroccan parliamentary sittings, agend
 minutes, videos, committee reports, questions, laws and activity reports, with direct
 links to official sources.
 
-> **Status:** Phase 3 Blob/Postgres wiring is implemented offline, but the controlled load
-> is awaiting explicit approval; Phase 2 ingest skeleton, Phase 1 web scaffold and Phase 0
-> reconnaissance are complete. See `PROGRESS.md` for the phase plans, working notes and
-> summaries. Live fetching, OCR/full extraction, admin override UI and Meilisearch remain
-> deferred.
+> **Status:** Phase 3 Blob/Postgres wiring is implemented and the reviewed migration has
+> been applied to Neon branch `barlamane-hub-phase1`. The data load is paused until a Vercel
+> Blob token is available in the deployment environment. Phase 2 ingest skeleton, Phase 1 web
+> scaffold and Phase 0 reconnaissance are complete. See `PROGRESS.md` for the phase plans,
+> working notes and summaries. Live fetching, OCR/full extraction, admin override UI and
+> Meilisearch remain deferred.
 
 ## Deployment target
 
@@ -86,13 +87,23 @@ See `services/ingest/README.md` for the current scope and explicit non-goals.
 
 ## Vercel deployment
 
-- Set the Vercel **Root Directory** to `apps/web` (or keep the repo root and let
-  `vercel.json` run `pnpm install` / `pnpm build`).
-- Add environment variables in Vercel: `DATABASE_URL` (pooled), `BLOB_READ_WRITE_TOKEN`,
-  and optionally `NEXT_PUBLIC_SITE_URL`. `DATABASE_URL_UNPOOLED` is only needed for
-  migrations, not for the running app.
-- Run migrations from a local machine or CI job using the unpooled URL. Do not run the
-  Python scraper inside a Vercel function.
+- Import this repository into Vercel. Set the Vercel **Root Directory** to `apps/web`
+  (or keep the repo root and let `vercel.json` run `pnpm install` / `pnpm build`).
+- Add environment variables in the Vercel dashboard:
+  - `DATABASE_URL` — Neon **pooled** URL (hostname contains `-pooler`), used by the app.
+  - `BLOB_READ_WRITE_TOKEN` — Vercel Blob read/write token, used by the external ingest job.
+  - `NEXT_PUBLIC_SITE_URL` — optional canonical site URL.
+  - `DATABASE_URL_UNPOOLED` — only needed for migrations or the ingest writer; not by the app.
+- The reviewed migration in `apps/web/drizzle/` has already been applied to
+  `barlamane-hub-phase1`; do not reapply it blindly.
+- After a Blob token exists, run the controlled load from `services/ingest` with
+  `--with-blob --with-db` and credentials passed only as process environment variables,
+  then `--verify-db`. Expected: 84 artifacts with `storage_uri`, 149 sittings, 149 unique
+  documents, 2 questions, 1 gazette issue and 3716 additive assertions.
+- Verify `/ar`, `/fr`, `/ar/sittings`, `/ar/questions`, `/ar/gazette` and
+  `/ar/search?q=1597` against the loaded database. Until the load is done, pages fall back
+  to fixture-backed preview data with a visible sample-data banner.
+- Do not run the Python scraper inside a Vercel function.
 
 ## Documentation
 

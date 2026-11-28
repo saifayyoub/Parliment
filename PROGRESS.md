@@ -320,9 +320,52 @@ Results:
 - Fail-closed checks: `--with-db` alone exits 2 with `--with-db requires --with-blob`;
   `--with-blob` without a token exits 2 with `BLOB_READ_WRITE_TOKEN is required`;
   `--verify-db` without a direct URL exits 2 with `a direct Postgres URL is required`.
-- No DDL was applied, no blob was uploaded, no database was contacted, and no `.env*` file
-  was created.
+- At the offline checkpoint: no DDL was applied, no blob was uploaded, no database was
+  contacted, and no `.env*` file was created.
 
-Next gate: explicit approval is required before applying the reviewed migration to Neon
-branch `barlamane-hub-phase1`, uploading the 84 artifacts, and writing the controlled load.
-Web-app verification is pending that load.
+The offline approval gate was subsequently cleared for a controlled load.
+
+---
+
+## Phase 3 handoff — migration applied, data load paused, GitHub deploy
+
+### Plan (written before starting)
+
+1. Apply the reviewed migration only to the explicitly approved Neon branch
+   `barlamane-hub-phase1` in project `cool-scene-62264594`, using the direct (unpooled)
+   endpoint and in-process environment variables only.
+2. Do not upload artifacts or write rows without a real `BLOB_READ_WRITE_TOKEN`: the ingest
+   is deliberately fail-closed, and no usable token or Vercel CLI session exists here.
+   Do not weaken that guard just to force the load.
+3. Document the exact remaining commands, expected counts and web verification checks so the
+   load can be finished after the Vercel app is deployed with the proper env vars.
+4. Push the local commits to a new private GitHub repository `saifayyoub/Parliment`, with no
+   secrets, `.env*` files or generated reports included.
+
+### Summary (2026-11-28)
+
+- Installed `psycopg[binary]` locally only (not a repo dependency change).
+- Retrieved Neon credentials in-process; the MCP connection helper returns the pooled host,
+  so the direct endpoint was obtained by using the read-write compute host without `-pooler`.
+- `pnpm db:migrate` reported `migrations applied successfully` against
+  `barlamane-hub-phase1`. A follow-up catalog inspection confirmed the new tables:
+  `sources`, `raw_artifacts`, `sittings`, `documents`, `questions`, `gazette_issues`,
+  `source_assertions` and the rest of the schema. Pre-existing unrelated tables from the
+  parent branch (`articles`, `feeds`, `folders`) were left untouched.
+- No Blob upload and no data-row writes occurred. No `.env*` file or secret file was created.
+- The user chose to deploy the app through Vercel from GitHub and to pause the remaining
+  load; therefore no workaround were added to the fail-closed ingest path.
+
+Remaining load steps, to run after the Vercel Blob token exists:
+
+```bash
+# From services/ingest, with credentials supplied only as process environment variables:
+python -m barlamane_ingest --with-blob --with-db --out <temp-path>/load-report.json
+python -m barlamane_ingest --verify-db
+```
+
+Expected counts: 84 raw artifacts with non-null `storage_uri`, 149 sittings, 149 unique
+documents, 2 questions, 1 gazette issue and 3716 additive source assertions. Web verification
+must then cover `/ar`, `/fr`, `/ar/sittings`, `/ar/questions`, `/ar/gazette` and
+`/ar/search?q=1597` using the pooled runtime URL, with no demo banner and visible official
+source links and fetch dates.
