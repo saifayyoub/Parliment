@@ -369,3 +369,25 @@ documents, 2 questions, 1 gazette issue and 3716 additive source assertions. Web
 must then cover `/ar`, `/fr`, `/ar/sittings`, `/ar/questions`, `/ar/gazette` and
 `/ar/search?q=1597` using the pooled runtime URL, with no demo banner and visible official
 source links and fetch dates.
+
+## Vercel deployment fix — root directory correction
+
+### Plan (written before starting)
+
+1. Diagnose the failing production deployment `95CHU9nTsq3F3NerEoasGdx2NJ9y` (commit
+   `a586620`) from its build logs.
+2. Correct the Vercel project setting that causes the failure and keep the app-level
+   `apps/web/vercel.json` in the repository.
+3. Trigger a fresh Git deployment and confirm a successful production build before adding
+   runtime environment variables or finishing the data load.
+
+### Summary (2026-11-28)
+
+- The build log ended with `[NEXT_NO_VERSION] No Next.js version detected`, because the
+  project's Root Directory was set to `apps` instead of `apps/web`; Vercel could not find a
+  `package.json` declaring `next`.
+- Root Directory was changed to `apps/web` in Vercel Project Settings → Build and Deployment
+  and verified after reloading the settings page.
+- The previous failing deployment remains the only deployment so far; the redeploy buttons
+  did not create a new build. A new Git push is used to trigger a clean deployment with the
+  corrected setting. Deployment success is still pending verification.
