@@ -12,7 +12,8 @@ the Python ingest job writes to the same database and object storage.
    `غير منشور / non publié`. Do not store sentinel strings like `لم يجب عنه بعد` as data;
    normalize them to `NULL` while preserving the raw phrase in the artifact.
 3. **Overrides are additive.** Admin corrections live in `overrides`; they never overwrite
-   `source_assertions`. Effective value = override if present, else assertion.
+   source rows or `source_assertions`. Effective value = latest approved override for that
+   entity/field, else the source value. Pending rows are invisible to public reads.
 4. **Opaque URLs.** Store observed `href`s. Never synthesize PDF/sitting URLs from IDs.
 5. **Bilingual.** Text fields are stored as `*_ar` (authoritative) and nullable `*_fr`
    translations. `NULL` French falls back to Arabic with a visible locale note.
@@ -152,8 +153,11 @@ overrides(entity_table, entity_id, field, value_json, reason, author,
 
 - `source_assertions` is append-only; a re-fetch with the same hash is a no-op, a new hash
   creates a new assertion and flags the record for review.
-- `overrides` are the only user-editable values. The UI can show "source says X / corrected
-  to Y" when both exist.
+- `overrides` are the only user-editable values. A new row is pending (`approved_at IS NULL`)
+  and becomes effective only after approval; the latest approved row wins. There is no revoke
+  in v1, so restoring a source value means approving a newer override with the original value.
+  Only an allowlist of display fields is editable: `source_url`, `source_fetched_at`,
+  `raw_sha256` and IDs are never correctable. `null` means "not published" on nullable fields.
 - `extraction_quality` is recomputed from: HTML field completeness, PDF text direction/glyph
   sanity, OCR usage, and date parse confidence. Low-quality records are indexed but marked
   `needs_review`.
@@ -165,7 +169,7 @@ overrides(entity_table, entity_id, field, value_json, reason, author,
 - Next.js server components read Postgres directly (pooled connection) and call the search
   index for listing/filter pages. ISR/revalidation is keyed by `source_fetched_at`.
 - The Python ingest job is the **only** writer to `raw_artifacts`, `source_assertions` and
-  extracted tables. Admin overrides are written by a separate authenticated route with a
-  scoped DB role.
+  extracted tables. Admin overrides are written by a separate password-protected route;
+  applying a scoped DB role for that route is deferred.
 - Search documents are projections: `{entity_type, id, title_ar, title_fr, date, chamber,
   legislature, source_url, fetched_at}`. The authoritative record remains in Postgres.

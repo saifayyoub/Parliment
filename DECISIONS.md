@@ -110,3 +110,19 @@ avoids an extra paid search service during scaffolding.
 **Decision:** Do not add paid APIs, OCR vendors, paid hosting add-ons, or scrape new domains without asking first.
 **Why:** User explicitly required approval.
 **Consequences:** Current recon uses only the two official chamber domains and free local parsing tools.
+
+## 2026-11-28 — Admin v1: shared password, signed cookie, additive overrides
+
+**Decision:** Use a single `ADMIN_PASSWORD` process secret with a 7-day HMAC-SHA256-signed
+httpOnly cookie; no auth package, per-user accounts or revoke column in v1. Corrections are
+stored as pending `overrides` rows and only the latest approved row per entity/field is
+applied on reads. Provenance fields are not correctable.
+**Why:** The user chose "Admin & overrides" as the next phase; the requirement is additive
+corrections with an audit trail, not full identity management. Keeping the secret in the
+process environment avoids a new secret store or paid service.
+**Consequences:**
+- `/[locale]/admin` and `/api/admin/*` fail closed when `ADMIN_PASSWORD` is absent.
+- A future per-user auth system can replace the session helper without changing override
+  storage or read-time application.
+- Restoring a value means approving a newer override; history rows are never deleted.
+- `ADMIN_AUTHOR` optionally labels who created a correction (defaults to `admin`).

@@ -480,3 +480,47 @@ source links and fetch dates.
   `official_number`. `searchRecords` now ORs the FTS predicate with an exact
   `official_number::text` / `issue_number::text` comparison. `pnpm typecheck`, `pnpm lint` and
   `pnpm build` pass after the change.
+
+## Phase 4 — Admin overrides (additive corrections)
+
+### Plan (written before starting)
+
+1. Inspect the existing `overrides` table, routing and auth state; avoid new dependencies.
+2. Add a password-gated session using `ADMIN_PASSWORD` from the process environment and a
+   signed httpOnly cookie, with fail-closed behavior when the variable is absent.
+3. Add protected JSON routes to look up records, create pending overrides and approve them,
+   with an allowlist of fields and strict value validation.
+4. Apply only the latest approved override per entity/field on all public reads, without
+   ever updating source rows or provenance fields.
+5. Add a minimal bilingual admin UI, tests and documentation, then verify the full flow.
+
+### Summary (2026-11-28)
+
+- `src/lib/admin-auth-core.ts` implements HMAC-SHA256-signed tokens with a 7-day expiry,
+  constant-time password/signature comparison and cookie parsing; `src/lib/admin-auth.ts`
+  adds the Next.js cookie helpers. No auth package was installed.
+- `src/data/override-fields.ts` is the allowlist: sittings, questions and gazette issues,
+  with text/number/date validation. `source_url`, `source_fetched_at`, `raw_sha256` and IDs
+  are deliberately absent. `null` is accepted only on nullable fields and means
+  "not published".
+- `src/data/override-store.ts` loads approved rows ordered by approval time, applies them to
+  copies of read models, provides admin lookups, and inserts/updates overrides additively.
+  Approval uses `approved_at IS NULL` and calls `revalidatePath("/", "layout")`.
+- New routes: `POST /api/admin/login`, `POST /api/admin/logout`,
+  `GET /api/admin/records`, `GET|POST /api/admin/overrides`, and
+  `POST /api/admin/overrides/[id]/approve`. All admin routes return 401 without a valid
+  cookie; login returns 503 when `ADMIN_PASSWORD` is unset.
+- `/ar/admin` and `/fr/admin` render a noindex console with login, record lookup, correction
+  form and approval history. Public search now also matches approved corrected text.
+- Added native Node tests (no new dev dependency): `pnpm test` → 12 tests passing.
+  `pnpm typecheck`, `pnpm lint` and `pnpm build` all pass.
+- End-to-end local verification used the Neon `barlamane-hub-phase1` branch with credentials
+  only as process environment variables: unauthenticated reads and bad passwords were
+  rejected; a pending override was hidden from the public page; after approval the corrected
+  value appeared; a forbidden `sourceUrl` correction and an invalid date were rejected; a
+  newer approved override restored `voteResult` to `null`, proving latest-approved-wins;
+  logout invalidated the session. The two verification rows remain in the additive history.
+- `ADMIN_PASSWORD` still needs to be configured in the Vercel Production environment before
+  the admin console can be used in production. No secret, `.env.local` or new domain was
+  created. `next dev` auto-generated `apps/web/AGENTS.md` with framework agent rules; it was
+  kept because Next.js re-creates it on every dev run.

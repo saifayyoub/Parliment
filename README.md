@@ -4,12 +4,11 @@ Arabic-first, RTL web app for discovering Moroccan parliamentary sittings, agend
 minutes, videos, committee reports, questions, laws and activity reports, with direct
 links to official sources.
 
-> **Status:** Phase 3 Blob/Postgres wiring is implemented and the reviewed migration has
-> been applied to Neon branch `barlamane-hub-phase1`. The data load is paused until a Vercel
-> Blob token is available in the deployment environment. Phase 2 ingest skeleton, Phase 1 web
-> scaffold and Phase 0 reconnaissance are complete. See `PROGRESS.md` for the phase plans,
-> working notes and summaries. Live fetching, OCR/full extraction, admin override UI and
-> Meilisearch remain deferred.
+> **Status:** The controlled fixture load is complete and verified in production: 84 raw
+> artifacts in private Blob storage, 149 sittings, 2 questions and 1 gazette issue on Neon
+> branch `barlamane-hub-phase1`. The additive admin override workflow (login, API, approval,
+> read-time application) is implemented and verified. Live fetching, OCR/full extraction and
+> Meilisearch remain deferred. See `PROGRESS.md` for phase plans and summaries.
 
 ## Deployment target
 
@@ -34,10 +33,13 @@ original PDF is authoritative; unpublished values stay `null` and display
 apps/web/                     Next.js app (pnpm workspace package "web")
   src/app/[locale]/           Arabic/French server-rendered routes
   src/components/             UI primitives and shared display components
-  src/data/                   Repository layer + fixture-backed preview data
+  src/data/                   Repository layer, fixture preview data and override rules/store
   src/db/                     Drizzle schema (src/db/schema.ts) and Neon HTTP client
+  src/lib/                    Admin session signing and Next.js request helpers
+  src/app/api/admin/          Protected admin JSON routes
   drizzle/                    Generated SQL migrations (currently 0000_*.sql)
   messages/                   Arabic and French UI strings
+  tests/                      Native Node tests for auth and override validation
 services/ingest/              Python 3.12 offline ingest skeleton and fixture tests
   tests/fixtures/             Verbatim official HTML/PDF captures + JSON sidecars
 research/                     Phase 0 polite capture/analysis helpers
@@ -49,28 +51,32 @@ Node 24+ and pnpm 11+ are expected.
 
 ```bash
 pnpm install
-cp apps/web/.env.example apps/web/.env.local   # optional: add Neon + Blob credentials
-pnpm dev                                       # http://localhost:3000 → /ar
+pnpm dev             # http://localhost:3000 → /ar
 ```
 
-With no `DATABASE_URL`, pages render **fixture-backed sample data**: real values copied
-from the captured HTML/PDF files, with their real source URLs and capture timestamps.
-A banner marks these pages as sample data. Nothing is fabricated and no DB is required
-to preview the UI.
+Credentials are read **only from process environment variables**; do not create a
+`.env.local` or any other secret file. `apps/web/.env.example` lists the variable names
+with empty values. For a database-backed preview, export `DATABASE_URL` in the shell
+before starting `pnpm dev`; to try the admin console also export `ADMIN_PASSWORD`.
+
+With no `DATABASE_URL` (or an empty database), pages render **fixture-backed sample data**:
+real values copied from the captured HTML/PDF files, with their real source URLs and capture
+timestamps. A banner marks these pages as sample data. Nothing is fabricated and no DB is
+required to preview the UI.
 
 Useful commands:
 
 ```bash
 pnpm typecheck
 pnpm lint
+pnpm test            # native Node tests (no extra test dependency)
 pnpm build
 pnpm db:generate     # generate SQL from apps/web/src/db/schema.ts
 pnpm db:migrate      # apply migrations using DATABASE_URL_UNPOOLED
 ```
 
-Migrations must use the **direct (unpooled)** Neon URL; the app uses the pooled URL.
-Copy `apps/web/.env.example` to `apps/web/.env.local` and fill both values before
-running `pnpm db:migrate`.
+Migrations must use the **direct (unpooled)** Neon URL; the app uses the pooled URL. Export
+both values in the shell when running the corresponding command.
 
 ### Offline ingest
 
@@ -92,23 +98,43 @@ See `services/ingest/README.md` for the current scope and explicit non-goals.
   must point at `apps/web/package.json` (which has it) or it will report
   "No Next.js version detected". The app-level `apps/web/vercel.json` pins the framework,
   install command and build command for that directory.
-- Add environment variables in the Vercel dashboard:
+- Add environment variables in the Vercel dashboard (never in the repository):
   - `DATABASE_URL` — Neon **pooled** URL (hostname contains `-pooler`), used by the app.
   - `BLOB_READ_WRITE_TOKEN` — Vercel Blob read/write token, used by the external ingest job.
+  - `ADMIN_PASSWORD` — shared admin password. If absent, `/[locale]/admin` and every
+    `/api/admin/*` route fail closed. Use a long, unique value.
+  - `ADMIN_AUTHOR` — optional author name recorded on overrides (defaults to `admin`).
   - `NEXT_PUBLIC_SITE_URL` — optional canonical site URL.
   - `DATABASE_URL_UNPOOLED` — only needed for migrations or the ingest writer; not by the app.
 - The reviewed migration in `apps/web/drizzle/` has already been applied to
   `barlamane-hub-phase1`; do not reapply it blindly.
-- After a Blob token exists, run the controlled load from `services/ingest` with
-  `--with-blob --with-db` and credentials passed only as process environment variables,
-  then `--verify-db`. Expected: 84 artifacts with `storage_uri`, 149 sittings, 149 unique
-  documents, 2 questions, 1 gazette issue and 3716 additive assertions.
+- The controlled load was run from `services/ingest` with `--with-blob --with-db` and
+  credentials passed only as process environment variables, then `--verify-db`. Verified:
+  84 artifacts with `storage_uri`, 149 sittings, 149 unique documents, 2 questions,
+  1 gazette issue and 776 additive source assertions. The remaining 2940 report assertions
+  were skipped because their rows had no observed official URL; no URL was constructed.
 - Verify `/ar`, `/fr`, `/ar/sittings`, `/ar/questions`, `/ar/gazette` and
-  `/ar/search?q=1597` against the loaded database. Until the load is done, pages fall back
-  to fixture-backed preview data with a visible sample-data banner, even if `DATABASE_URL` is
-  set but the database has no records yet. `/api/health` reports `database: "connected"`,
-  `loaded` and record counts once the URL is valid, or `fixture-fallback` when it is absent.
+  `/ar/search?q=1597` against the loaded database. Pages fall back to fixture-backed preview
+  data only when `DATABASE_URL` is absent or the database has no public records. `/api/health`
+  reports `database: "connected"`, `loaded` and record counts once the URL is valid.
 - Do not run the Python scraper inside a Vercel function.
+
+## Admin overrides
+
+`/ar/admin` and `/fr/admin` are noindex, password-protected consoles. Login posts to
+`/api/admin/login` and sets a signed, httpOnly, 7-day cookie (HMAC-SHA256 over an expiry
+timestamp with `ADMIN_PASSWORD` as the key). The password itself is never stored in the
+cookie or repository. A shared secret is used for v1; per-user accounts are deferred.
+
+Corrections are **additive**: `/api/admin/overrides` inserts a pending row in `overrides`;
+an administrator then approves it via `/api/admin/overrides/[id]/approve`. There is no
+in-place update and no revoke in v1. Only an allowlist of display fields can be corrected;
+`source_url`, `source_fetched_at`, `raw_sha256` and IDs cannot. `null` means "not published"
+and is still displayed as `غير منشور / non publié`.
+
+Reads apply the **latest approved** override per entity/field, so restoring a source value is
+done by approving a newer override. Pending rows never affect public pages. Approval
+revalidates the public routes. Search also matches approved corrected text.
 
 ## Documentation
 
