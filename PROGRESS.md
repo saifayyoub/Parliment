@@ -256,3 +256,73 @@ Nothing was pushed.
 
 Deferred to later phases: live robots-aware fetching, Blob/Postgres adapters, OCR/full PDF
 field extraction, admin override UI, Meilisearch, and any new domain or paid service.
+
+---
+
+## Phase 3 — Database and Blob wiring
+
+### Plan (written before starting)
+
+1. Keep the default CLI path offline and side-effect free. Any real upload or DB write must be
+   opt-in via explicit flags and process environment variables; never write `.env*` files.
+2. Implement a `VercelBlobArtifactStore` from the official documented upload contract
+   (`PUT https://vercel.com/api/blob/?pathname=...`, Bearer token, `x-api-version: 13`,
+   `x-vercel-blob-access: private`). Use SHA-256 pathnames with `addRandomSuffix=0` and
+   `allowOverwrite=1` so reruns are idempotent; validate the returned blob host. Tests use a
+   fake `urlopen` only and must not make network calls.
+3. Implement a `PostgresWriter` using the optional `psycopg` dependency and a **direct
+   (unpooled)** URL only; reject pooled URLs containing `-pooler`. Apply rows transactionally
+   and idempotently using the existing unique keys (`sha256`, `source_url`, sitting/question/
+   gazette identities). Never overwrite `source_assertions`; corrections remain in `overrides`.
+4. Map the Phase 2 report into the existing Drizzle tables: sources, chambers, raw artifacts,
+   sittings, documents, sitting/document links, questions, gazette issues and source
+   assertions. Store observed URLs/fetch times and preserve `NULL` values; do not invent
+   legislature/session IDs when fixtures do not prove them.
+5. Add a small verification command that checks a loaded database by counts, provenance fields
+   and a few known fixture records (sitting 17, question 1597, gazette 212). It reads only.
+6. Unit-test the write plan with a fake connection/store, including reruns, duplicate guard
+   handling and `needs_review`/OCR flags. Keep real integration checks out of the default
+   test suite.
+7. **Approval gate:** before applying DDL, uploading artifacts or writing to Neon branch
+   `barlamane-hub-phase1`, ask explicitly and identify the exact operations and target. No
+   live fetching, new domain or paid service is in scope.
+8. After approval and a controlled load, verify the web app with the pooled URL passed only
+   as a process environment variable: no demo banner on data pages, official links and fetch
+   dates present, and FTS search returning loaded records. Then commit in small focused steps
+   and record the Phase 3 summary here.
+
+### Working notes (offline implementation; integration still gated)
+
+The offline wiring is implemented but no external side effect has been attempted. Blob upload
+follows the official server-side `PUT https://vercel.com/api/blob/?pathname=...` contract with
+a static read-write token, `x-api-version: 13`, private access and returned-host validation.
+The Postgres adapter rejects pooled URLs, maps the report to the Drizzle schema, inserts with
+natural-key guards, never overwrites source rows, and stores assertions additively. Records
+now carry an `entity_ref` so assertion rows can resolve to concrete UUIDs after insert.
+
+Verification commands (from `services/ingest`, 2026-11-28):
+
+```bash
+python -m unittest discover -s tests -v
+python -m barlamane_ingest --out C:\Users\pc\AppData\Local\Temp\opencode\barlamane-phase3-dry-run.json
+python -m barlamane_ingest --with-db
+python -m barlamane_ingest --with-blob
+python -m barlamane_ingest --verify-db
+```
+
+Results:
+
+- `Ran 18 tests in 13.471s` — `OK` (fixture fidelity, Blob request contract, pooled-URL
+  rejection, write-plan provenance, fake-store URI population, and a fake-DB rerun proving
+  idempotency plus preserved `needs_review`/`ocr_applied` flags).
+- Default dry run unchanged: `mode=fixture`, 84 artifacts, 149 sittings, 2 questions,
+  1 gazette issue, 737 parsed documents, and zero `storage_uri` values.
+- Fail-closed checks: `--with-db` alone exits 2 with `--with-db requires --with-blob`;
+  `--with-blob` without a token exits 2 with `BLOB_READ_WRITE_TOKEN is required`;
+  `--verify-db` without a direct URL exits 2 with `a direct Postgres URL is required`.
+- No DDL was applied, no blob was uploaded, no database was contacted, and no `.env*` file
+  was created.
+
+Next gate: explicit approval is required before applying the reviewed migration to Neon
+branch `barlamane-hub-phase1`, uploading the 84 artifacts, and writing the controlled load.
+Web-app verification is pending that load.

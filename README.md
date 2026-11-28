@@ -4,10 +4,11 @@ Arabic-first, RTL web app for discovering Moroccan parliamentary sittings, agend
 minutes, videos, committee reports, questions, laws and activity reports, with direct
 links to official sources.
 
-> **Status:** Phase 2 offline ingest skeleton is complete; Phase 1 web scaffold and
-> Phase 0 reconnaissance are complete. See `PROGRESS.md` for the phase plans, working
-> notes and summaries. Live fetching, Blob/Postgres adapters, OCR/full extraction, admin
-> override UI and Meilisearch remain deferred.
+> **Status:** Phase 3 Blob/Postgres wiring is implemented offline, but the controlled load
+> is awaiting explicit approval; Phase 2 ingest skeleton, Phase 1 web scaffold and Phase 0
+> reconnaissance are complete. See `PROGRESS.md` for the phase plans, working notes and
+> summaries. Live fetching, OCR/full extraction, admin override UI and Meilisearch remain
+> deferred.
 
 ## Deployment target
 
