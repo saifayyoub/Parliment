@@ -388,6 +388,16 @@ source links and fetch dates.
   `package.json` declaring `next`.
 - Root Directory was changed to `apps/web` in Vercel Project Settings → Build and Deployment
   and verified after reloading the settings page.
-- The previous failing deployment remains the only deployment so far; the redeploy buttons
-  did not create a new build. A new Git push is used to trigger a clean deployment with the
-  corrected setting. Deployment success is still pending verification.
+- The previous failing deployment remained the only deployment; the redeploy buttons did not
+  create a new build. A new Git push (`4ea38b2`) triggered a clean deployment with the
+  corrected setting, which finished as **Ready** in 42s.
+- Production deployment URL:
+  `https://parliment-apps-lzzp3muqm-sinoocontact-9078.vercel.app/`.
+- Verified HTTP-rendered routes on that deployment: `/ar`, `/fr`, `/ar/sittings`,
+  `/ar/questions`, `/ar/gazette` and `/ar/search?q=1597`. All returned the expected Arabic
+  or French page with official-source/fetch-date copy. The fixture fallback banner is still
+  visible because no runtime `DATABASE_URL` has been set in Vercel yet; it must disappear
+  only after the verified data load.
+- `DATABASE_URL` (pooled), `BLOB_READ_WRITE_TOKEN` and optional `NEXT_PUBLIC_SITE_URL`
+  are still to be configured in Vercel. No Blob token exists in-process, so the load remains
+  paused.
