@@ -474,3 +474,9 @@ source links and fetch dates.
 - Fresh Git deployment is required because the homepage is statically rendered: `/api/health`
   already reports `loaded: true` with the counts above, while cached pages still show the
   pre-load banner until the rebuild completes.
+- The first rebuilt deployment confirmed the banner is gone and all six main routes render
+  loaded records with official links and fetch dates. Numeric search initially regressed:
+  `q=1597` matched only in the fixture fallback, because database FTS indexes text but not
+  `official_number`. `searchRecords` now ORs the FTS predicate with an exact
+  `official_number::text` / `issue_number::text` comparison. `pnpm typecheck`, `pnpm lint` and
+  `pnpm build` pass after the change.

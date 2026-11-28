@@ -1,4 +1,4 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { desc, eq, or, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import {
   chambers,
@@ -362,7 +362,10 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
       })
       .from(sittings)
       .where(
-        sql`to_tsvector('simple', coalesce(${sittings.titleAr}, '') || ' ' || coalesce(${sittings.agendaTextAr}, '')) @@ ${match}`,
+        or(
+          sql`to_tsvector('simple', coalesce(${sittings.titleAr}, '') || ' ' || coalesce(${sittings.agendaTextAr}, '')) @@ ${match}`,
+          sql`${sittings.officialNumber}::text = ${clean}`,
+        ),
       )
       .limit(30);
     const questionRows = await db
@@ -374,7 +377,10 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
       })
       .from(questions)
       .where(
-        sql`to_tsvector('simple', coalesce(${questions.subjectAr}, '') || ' ' || coalesce(${questions.bodyAr}, '')) @@ ${match}`,
+        or(
+          sql`to_tsvector('simple', coalesce(${questions.subjectAr}, '') || ' ' || coalesce(${questions.bodyAr}, '')) @@ ${match}`,
+          sql`${questions.officialNumber}::text = ${clean}`,
+        ),
       )
       .limit(30);
     const gazetteRows = await db
@@ -386,7 +392,10 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
       })
       .from(gazetteIssues)
       .where(
-        sql`to_tsvector('simple', coalesce(${gazetteIssues.indexTextAr}, '')) @@ ${match}`,
+        or(
+          sql`to_tsvector('simple', coalesce(${gazetteIssues.indexTextAr}, '')) @@ ${match}`,
+          sql`${gazetteIssues.issueNumber}::text = ${clean}`,
+        ),
       )
       .limit(30);
 
