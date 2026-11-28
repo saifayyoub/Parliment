@@ -520,7 +520,8 @@ source links and fetch dates.
   value appeared; a forbidden `sourceUrl` correction and an invalid date were rejected; a
   newer approved override restored `voteResult` to `null`, proving latest-approved-wins;
   logout invalidated the session. The two verification rows remain in the additive history.
-- `ADMIN_PASSWORD` still needs to be configured in the Vercel Production environment before
-  the admin console can be used in production. No secret, `.env.local` or new domain was
-  created. `next dev` auto-generated `apps/web/AGENTS.md` with framework agent rules; it was
-  kept because Next.js re-creates it on every dev run.
+- `ADMIN_PASSWORD` was configured afterwards as a Vercel Production **sensitive** environment
+  variable (value supplied by the user; never written to the repository). A follow-up push
+  redeploys so the admin console becomes available in production. No secret, `.env.local` or
+  new domain was created. `next dev` auto-generated `apps/web/AGENTS.md` with framework agent
+  rules; it was kept because Next.js re-creates it on every dev run.
