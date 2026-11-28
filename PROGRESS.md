@@ -441,3 +441,36 @@ source links and fetch dates.
   official data has not been loaded yet", which is accurate both with and without a DB URL.
   `pnpm typecheck`, `pnpm lint` and `pnpm build` still pass.
 - No database connection string, Blob token, `.env*` file or secret was added to the repo.
+
+## Phase 3 final load — Blob + Neon applied and verified
+
+### Plan (written before starting)
+
+1. Retrieve the read-write Blob credential from the Vercel store page (the project's sensitive
+   env var cannot be copied from the dashboard) and use it only as a process environment
+   variable for the ingest run.
+2. Upload all 84 verified fixtures to the private `parliment` Blob store and write rows to
+   the already-migrated `barlamane-hub-phase1` Neon branch with the direct endpoint.
+3. Run the read-only DB verification and confirm every artifact has a `storage_uri`.
+4. Verify the live Vercel app after a fresh build so statically rendered pages stop showing
+   the pre-load fixture banner.
+
+### Summary (2026-11-28)
+
+- The token was obtained from the store page's `.env.local` snippet via "Show secret". It was
+  never written to a file or to the repository; only `process` environment variables were used.
+- Two initial upload attempts failed on local DNS/connectivity to `vercel.com`; after the
+  network recovered, `python -m barlamane_ingest --with-blob --with-db --out <temp>/load-report.json`
+  completed with exit 0: 84 artifacts, 149 sittings, 2 questions and 1 gazette issue.
+- `python -m barlamane_ingest --verify-db` reported: 2 sources, 84 raw artifacts, 2 chambers,
+  149 sittings, 149 unique documents, 149 sitting-documents, 2 questions, 1 gazette issue and
+  776 source assertions. Probes for sitting 17, question 1597 and gazette 212 were all found
+  with their observed source URLs and fetch timestamps.
+- A read-only SQL check confirmed all 84 `raw_artifacts` rows have a non-null `storage_uri`.
+- The earlier "3716 assertions" estimate was the raw report count before entity resolution.
+  Assertions whose entity was dropped because the fixture had no observed official URL are
+  deliberately skipped by the writer (2940 of them), so only 776 verifiable assertions were
+  inserted. No URL was ever constructed from an ID or filename.
+- Fresh Git deployment is required because the homepage is statically rendered: `/api/health`
+  already reports `loaded: true` with the counts above, while cached pages still show the
+  pre-load banner until the rebuild completes.
