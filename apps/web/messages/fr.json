@@ -88,11 +88,72 @@
     }
   },
   "footer": {
-    "note": "Contenu indépendant des deux chambres ; les liens officiels font foi."
+    "note": "Contenu indépendant des deux chambres ; les liens officiels font foi.",
+    "admin": "Gestion des corrections"
   },
   "notFound": {
     "title": "Page introuvable",
     "text": "Le lien demandé n'est pas disponible.",
     "home": "Retour à l'accueil"
+  },
+  "admin": {
+    "title": "Gestion des corrections",
+    "subtitle": "Les corrections sont enregistrées de façon additive, sans modifier les données sources ; elles ne prennent effet qu'après approbation.",
+    "loginTitle": "Accès administrateur",
+    "password": "Mot de passe",
+    "signIn": "Se connecter",
+    "loggedIn": "Connexion réussie",
+    "logout": "Déconnexion",
+    "backToSite": "Retour au site",
+    "disabled": "L'administration est désactivée : la variable d'environnement ADMIN_PASSWORD n'est pas définie.",
+    "requestFailed": "La demande n'a pas pu être traitée",
+    "lookupTitle": "Rechercher une fiche",
+    "entity": "Type de fiche",
+    "entities": {
+      "sittings": "Séance",
+      "questions": "Question",
+      "gazette_issues": "Bulletin officiel"
+    },
+    "query": "Numéro ou extrait du texte",
+    "queryPlaceholder": "Ex. : 17 ou séance des questions",
+    "find": "Rechercher",
+    "noResults": "Aucun résultat correspondant.",
+    "correctionTitle": "Enregistrer une correction",
+    "selectFirst": "Sélectionnez d'abord une fiche dans les résultats.",
+    "field": "Champ à corriger",
+    "value": "Nouvelle valeur",
+    "nullValue": "Enregistrer comme « non publié » (null)",
+    "reason": "Motif de la correction",
+    "submit": "Enregistrer la correction",
+    "sourceNotice": "Le lien vers la source officielle et la date de vérification ne peuvent pas être corrigés.",
+    "invalidNumber": "Saisissez un entier positif ou zéro.",
+    "submitted": "Correction enregistrée, en attente d'approbation.",
+    "history": "Historique des corrections",
+    "noOverrides": "Aucune correction pour cette fiche.",
+    "pending": "En attente",
+    "approved": "Approuvée",
+    "approve": "Approuver",
+    "approvedMessage": "Correction approuvée et pages publiques actualisées.",
+    "by": "Par",
+    "at": "le",
+    "fields": {
+      "officialNumber": "Numéro officiel",
+      "sittingDate": "Date de la séance",
+      "titleAr": "Titre en arabe",
+      "titleFr": "Titre en français",
+      "agendaTextAr": "Ordre du jour",
+      "presidingOfficer": "Président de séance",
+      "secretary": "Secrétaire de séance",
+      "voteResult": "Résultat du vote",
+      "subjectAr": "Sujet de la question",
+      "bodyAr": "Texte de la question",
+      "askedDate": "Date de la question",
+      "answerDate": "Date de la réponse",
+      "answerTextAr": "Texte de la réponse",
+      "ministry": "Ministère concerné",
+      "issueNumber": "Numéro du bulletin",
+      "publishedDate": "Date de publication",
+      "indexTextAr": "Sommaire"
+    }
   }
 }

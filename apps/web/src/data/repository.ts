@@ -1,4 +1,4 @@
-import { desc, eq, or, sql } from "drizzle-orm";
+import { desc, eq, inArray, or, sql } from "drizzle-orm";
 import { getDb } from "@/db/client";
 import {
   chambers,
@@ -9,6 +9,11 @@ import {
   sittingDocuments,
 } from "@/db/schema";
 import { demoGazetteIssues, demoQuestions, demoSittings } from "./demo-data";
+import {
+  applyApprovedOverrides,
+  approvedOverrideIdsForQuery,
+  loadApprovedOverrides,
+} from "./override-store";
 import type {
   DataResult,
   GazetteRecord,
@@ -102,12 +107,17 @@ export async function listSittings(): Promise<DataResult<SittingRecord>> {
       .limit(50);
     if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoSittings);
     const docs = await sittingDocumentsFor(db);
+    const corrected = await loadApprovedOverrides(
+      db,
+      "sittings",
+      rows.map((row) => row.id),
+    );
 
     return {
       isDemo: false,
       items: rows.map((row) => {
         const chamber = chamberNames(row.chamberCode);
-        return {
+        const record: SittingRecord = {
           id: row.id,
           chamberCode: chamber.code,
           chamberAr: chamber.ar,
@@ -128,6 +138,7 @@ export async function listSittings(): Promise<DataResult<SittingRecord>> {
           fetchedAt: iso(row.sourceFetchedAt) ?? "",
           documents: docs.get(row.id) ?? [],
         };
+        return applyApprovedOverrides("sittings", row.id, record, corrected);
       }),
     };
   } catch (error) {
@@ -164,8 +175,9 @@ export async function getSitting(id: string): Promise<SittingRecord | null> {
       .limit(1);
     if (!row) return null;
     const docs = await sittingDocumentsFor(db);
+    const corrected = await loadApprovedOverrides(db, "sittings", [row.id]);
     const chamber = chamberNames(row.chamberCode);
-    return {
+    const record: SittingRecord = {
       id: row.id,
       chamberCode: chamber.code,
       chamberAr: chamber.ar,
@@ -186,6 +198,7 @@ export async function getSitting(id: string): Promise<SittingRecord | null> {
       fetchedAt: iso(row.sourceFetchedAt) ?? "",
       documents: docs.get(row.id) ?? [],
     };
+    return applyApprovedOverrides("sittings", row.id, record, corrected);
   } catch (error) {
     console.error("getSitting failed", error);
     return null;
@@ -217,11 +230,16 @@ export async function listQuestions(): Promise<DataResult<QuestionRecord>> {
       .orderBy(desc(questions.askedDate))
       .limit(50);
     if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoQuestions);
+    const corrected = await loadApprovedOverrides(
+      db,
+      "questions",
+      rows.map((row) => row.id),
+    );
     return {
       isDemo: false,
       items: rows.map((row) => {
         const chamber = chamberNames(row.chamberCode);
-        return {
+        const record: QuestionRecord = {
           id: row.id,
           chamberCode: chamber.code,
           chamberAr: chamber.ar,
@@ -239,6 +257,7 @@ export async function listQuestions(): Promise<DataResult<QuestionRecord>> {
           sourceUrl: row.sourceUrl,
           fetchedAt: iso(row.sourceFetchedAt) ?? "",
         };
+        return applyApprovedOverrides("questions", row.id, record, corrected);
       }),
     };
   } catch (error) {
@@ -269,11 +288,16 @@ export async function listGazetteIssues(): Promise<DataResult<GazetteRecord>> {
       .orderBy(desc(gazetteIssues.publishedDate))
       .limit(50);
     if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoGazetteIssues);
+    const corrected = await loadApprovedOverrides(
+      db,
+      "gazette_issues",
+      rows.map((row) => row.id),
+    );
     return {
       isDemo: false,
       items: rows.map((row) => {
         const chamber = chamberNames(row.chamberCode);
-        return {
+        const record: GazetteRecord = {
           id: row.id,
           chamberCode: chamber.code,
           chamberAr: chamber.ar,
@@ -292,6 +316,7 @@ export async function listGazetteIssues(): Promise<DataResult<GazetteRecord>> {
               }
             : null,
         };
+        return applyApprovedOverrides("gazette_issues", row.id, record, corrected);
       }),
     };
   } catch (error) {
@@ -352,6 +377,7 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
 
   try {
     const match = sql`plainto_tsquery('simple', ${clean})`;
+    const overrideIds = await approvedOverrideIdsForQuery(db, clean);
     const sittingRows = await db
       .select({
         id: sittings.id,
@@ -365,6 +391,9 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
         or(
           sql`to_tsvector('simple', coalesce(${sittings.titleAr}, '') || ' ' || coalesce(${sittings.agendaTextAr}, '')) @@ ${match}`,
           sql`${sittings.officialNumber}::text = ${clean}`,
+          ...(overrideIds.sittings.length
+            ? [inArray(sittings.id, overrideIds.sittings)]
+            : []),
         ),
       )
       .limit(30);
@@ -380,6 +409,9 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
         or(
           sql`to_tsvector('simple', coalesce(${questions.subjectAr}, '') || ' ' || coalesce(${questions.bodyAr}, '')) @@ ${match}`,
           sql`${questions.officialNumber}::text = ${clean}`,
+          ...(overrideIds.questions.length
+            ? [inArray(questions.id, overrideIds.questions)]
+            : []),
         ),
       )
       .limit(30);
@@ -395,40 +427,83 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
         or(
           sql`to_tsvector('simple', coalesce(${gazetteIssues.indexTextAr}, '')) @@ ${match}`,
           sql`${gazetteIssues.issueNumber}::text = ${clean}`,
+          ...(overrideIds.gazette_issues.length
+            ? [inArray(gazetteIssues.id, overrideIds.gazette_issues)]
+            : []),
         ),
       )
       .limit(30);
 
+    const sittingCorrections = await loadApprovedOverrides(
+      db,
+      "sittings",
+      sittingRows.map((row) => row.id),
+    );
+    const questionCorrections = await loadApprovedOverrides(
+      db,
+      "questions",
+      questionRows.map((row) => row.id),
+    );
+    const gazetteCorrections = await loadApprovedOverrides(
+      db,
+      "gazette_issues",
+      gazetteRows.map((row) => row.id),
+    );
+
     return {
       isDemo: false,
       items: [
-        ...sittingRows.map((row) => ({
-          id: row.id,
-          type: "sitting" as const,
-          labelAr: row.titleAr ?? row.id,
-          labelFr: row.titleFr ?? row.titleAr ?? row.id,
-          hrefSuffix: `/sittings/${row.id}`,
-          sourceUrl: row.sourceUrl,
-          fetchedAt: iso(row.sourceFetchedAt) ?? "",
-        })),
-        ...questionRows.map((row) => ({
-          id: row.id,
-          type: "question" as const,
-          labelAr: row.subjectAr ?? row.id,
-          labelFr: row.subjectAr ?? row.id,
-          hrefSuffix: "/questions",
-          sourceUrl: row.sourceUrl,
-          fetchedAt: iso(row.sourceFetchedAt) ?? "",
-        })),
-        ...gazetteRows.map((row) => ({
-          id: row.id,
-          type: "gazette" as const,
-          labelAr: `الجريدة الرسمية — ${row.issueNumber}`,
-          labelFr: `Bulletin officiel — ${row.issueNumber}`,
-          hrefSuffix: "/gazette",
-          sourceUrl: row.sourceUrl,
-          fetchedAt: iso(row.sourceFetchedAt) ?? "",
-        })),
+        ...sittingRows.map((row) => {
+          const corrected = applyApprovedOverrides(
+            "sittings",
+            row.id,
+            { titleAr: row.titleAr, titleFr: row.titleFr },
+            sittingCorrections,
+          );
+          return {
+            id: row.id,
+            type: "sitting" as const,
+            labelAr: corrected.titleAr ?? row.id,
+            labelFr: corrected.titleFr ?? corrected.titleAr ?? row.id,
+            hrefSuffix: `/sittings/${row.id}`,
+            sourceUrl: row.sourceUrl,
+            fetchedAt: iso(row.sourceFetchedAt) ?? "",
+          };
+        }),
+        ...questionRows.map((row) => {
+          const corrected = applyApprovedOverrides(
+            "questions",
+            row.id,
+            { subjectAr: row.subjectAr },
+            questionCorrections,
+          );
+          return {
+            id: row.id,
+            type: "question" as const,
+            labelAr: corrected.subjectAr ?? row.id,
+            labelFr: corrected.subjectAr ?? row.id,
+            hrefSuffix: "/questions",
+            sourceUrl: row.sourceUrl,
+            fetchedAt: iso(row.sourceFetchedAt) ?? "",
+          };
+        }),
+        ...gazetteRows.map((row) => {
+          const corrected = applyApprovedOverrides(
+            "gazette_issues",
+            row.id,
+            { issueNumber: row.issueNumber },
+            gazetteCorrections,
+          );
+          return {
+            id: row.id,
+            type: "gazette" as const,
+            labelAr: `الجريدة الرسمية — ${corrected.issueNumber}`,
+            labelFr: `Bulletin officiel — ${corrected.issueNumber}`,
+            hrefSuffix: "/gazette",
+            sourceUrl: row.sourceUrl,
+            fetchedAt: iso(row.sourceFetchedAt) ?? "",
+          };
+        }),
       ],
     };
   } catch (error) {
