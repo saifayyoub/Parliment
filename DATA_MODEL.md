@@ -90,25 +90,44 @@ where number exists; otherwise `UNIQUE (source_url)`. Do **not** use the
 
 ## Legislative work
 
-### `bills` and `bill_stages`
+### `bills`, `bill_documents` and `reports` (implemented subset)
 
-- `bills`: `chamber_id`, `legislature_id`, `bill_number_ar` (e.g. `60.26`, `05.26`,
-  `011.26`), `title_ar` / `title_fr`, `origin` (`government` / `private_member`),
-  `source_url`, `source_fetched_at`, `raw_artifact_id`, quality fields.
-- `bill_stages`: `bill_id`, `stage` enum, `stage_label_ar` (verbatim), `stage_date` nullable,
-  `source_url`. Observed labels:
-  - `قيد الدرس - القراءة 1 – أحيل على اللجنة`
-  - `صادق عليه مجلس النواب - القراءة 1`
-  - further stages (`قراءة 2`, `أحيل على مجلس المستشارين`, `صادق عليه البرلمان`,
-    `نُشر بالجريدة الرسمية`) to be added only when observed.
-- `bill_committees`: many-to-many to `committees`, with `role`.
-- `bill_documents`: many-to-many to `documents` (`text`, `committee_report`, `amendment`).
+`bills` (implemented):
 
-### `committee_reports`
+- `chamber_id`, `legislature_id` nullable, `bill_number_ar` (e.g. `60.26`, `05.26`, `011.26`),
+  `title_ar` / `title_fr`, `origin`, `stage_label_ar` (verbatim observed stage),
+  `source_url` (unique, observed), `source_fetched_at`, `raw_artifact_id`, quality fields.
+  Representatives cards expose no origin cell, so `origin` stays `null`; Conseillers rows
+  store the verbatim `الجهة التي احالته` value (e.g. `ورد على المجلس من مجلس النواب`) and do
+  not collapse it to `government`/`private_member` without an observed distinction.
+- De-dupe by `source_url`. A bill card with no observed PDF is still stored; it simply has no
+  `bill_documents` row.
+- Not implemented yet: `bill_stages` (separate stage history), `bill_committees`, and
+  legislature/session inference. The current `stage_label_ar` preserves what the listing
+  showed without inventing dates or stage transitions.
+- Observed stage labels include `قيد الدرس - القراءة 1 – أحيل على اللجنة` and
+  `صادق عليه مجلس النواب - القراءة 1`. Further stages must be added only when observed.
 
-- `report_id`, `bill_id` nullable, `committee_id` nullable, `reading` (`1` / `2` /
-  `other` / `null`), `title_ar`, `document_id`, `source_url`, `source_fetched_at`.
-- De-dupe hint: `(source_url, document.sha256, title_ar)`.
+`bill_documents` (implemented): `bill_id`, `document_id`, `role` (`bill_text` in the current
+ingest). Unique on `(bill_id, document_id, role)`.
+
+`reports` (one generic table, implemented):
+
+- `chamber_id`, `report_kind` (`committee` / `activity`; `text`, not an enum), `title_ar`,
+  `title_fr`, `section_label_ar`, `committee_name_ar`, `published_date` nullable,
+  `bill_id` nullable, `document_id` nullable, `source_url` (unique, observed),
+  `source_fetched_at`, `raw_artifact_id`, quality fields, `created_at`.
+- `bill_id` is resolved only from the observed `(chamber_id, bill_number_ar)` pair. If no bill
+  row matches, it stays `null`; no ID is guessed from a title or filename.
+- Committee reports store the observed `.news-item` title and PDF. `committee_name_ar` and
+  `published_date` stay `null` when the captured card does not expose them.
+- Activity reports store the accordion link label in `title_ar` and the accordion heading in
+  `section_label_ar` (e.g. `حصيلة مجلس المستشارين 2024 ـ 2025`).
+- De-dupe by `source_url`; FTS covers `title_ar`, `section_label_ar` and `committee_name_ar`.
+- Not implemented yet: `thematic_reports`, `period_ar`, committee IDs and reading numbers.
+
+The Phase 7 SQL is `apps/web/drizzle/0001_reports.sql`. It is hand-written and **not applied**
+to Neon; see `HANDOFF.md` before running the writer.
 
 ### `questions`
 
@@ -136,8 +155,9 @@ where number exists; otherwise `UNIQUE (source_url)`. Do **not** use the
 - `groups`: `chamber_id`, `legislature_id`, `label_ar`, `kind` (`party_group` /
   `parliamentary_grouping`), `source_url`. Note the stale 2021-2027 Conseillers label.
 - `committees`: `chamber_id`, `legislature_id`, `label_ar`, `chair_member_id`, `source_url`.
-- `activity_reports`, `thematic_reports`: generic report records with `document_id`,
-  `period_ar`, `title_ar`, `source_url`.
+- `reports`: the implemented generic report registry described above; use `report_kind` for
+  committee and activity reports. `thematic_reports` remain a planned `report_kind`/extension,
+  not a separate table yet.
 - `videos`: `sitting_id` nullable, `platform` (`youtube` / `local`), `external_id` or
   `embed_url`, `published_date`, `source_url`.
 

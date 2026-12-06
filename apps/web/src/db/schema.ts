@@ -254,6 +254,39 @@ export const billDocuments = pgTable(
   (table) => [uniqueIndex("bill_documents_idx").on(table.billId, table.documentId, table.role)],
 );
 
+export const reports = pgTable(
+  "reports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    chamberId: uuid("chamber_id")
+      .references(() => chambers.id)
+      .notNull(),
+    reportKind: text("report_kind").notNull(),
+    titleAr: text("title_ar"),
+    titleFr: text("title_fr"),
+    sectionLabelAr: text("section_label_ar"),
+    committeeNameAr: text("committee_name_ar"),
+    publishedDate: date("published_date"),
+    billId: uuid("bill_id").references(() => bills.id),
+    documentId: uuid("document_id").references(() => documents.id),
+    sourceUrl: text("source_url").notNull(),
+    sourceFetchedAt: timestamp("source_fetched_at", { withTimezone: true }).notNull(),
+    rawArtifactId: uuid("raw_artifact_id").references(() => rawArtifacts.id),
+    extractionQuality: extractionQuality("extraction_quality").default("unverified").notNull(),
+    needsReview: boolean("needs_review").default(false).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    uniqueIndex("reports_source_idx").on(table.sourceUrl),
+    index("reports_kind_idx").on(table.reportKind),
+    index("reports_date_idx").on(table.publishedDate),
+    index("reports_fts_idx").using(
+      "gin",
+      sql`to_tsvector('simple', coalesce(${table.titleAr}, '') || ' ' || coalesce(${table.sectionLabelAr}, '') || ' ' || coalesce(${table.committeeNameAr}, ''))`,
+    ),
+  ],
+);
+
 export const questions = pgTable(
   "questions",
   {

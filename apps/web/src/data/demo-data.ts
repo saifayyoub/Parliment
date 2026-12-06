@@ -1,4 +1,10 @@
-import type { GazetteRecord, QuestionRecord, SittingRecord } from "./types";
+import type {
+  BillRecord,
+  GazetteRecord,
+  QuestionRecord,
+  ReportRecord,
+  SittingRecord,
+} from "./types";
 
 // Every value below is copied from a captured official fixture. No field is inferred
 // from a filename, a UI counter or a neighbouring record. `sourceUrl` and `fetchedAt`
@@ -146,6 +152,196 @@ export const demoQuestions: QuestionRecord[] = [
     groupAr: "فريق الأصالة و المعاصرة",
     sourceUrl: REP_ORAL,
     fetchedAt: REP_ORAL_FETCHED,
+  },
+];
+
+export const demoBills: BillRecord[] = [
+  {
+    id: "demo-bill-rep-60-26",
+    chamberCode: "representants",
+    chamberAr: "مجلس النواب",
+    chamberFr: "Chambre des représentants",
+    billNumberAr: "60.26",
+    titleAr: "مشروع قانون المالية رقم 60.26 للسنة المالية 2027",
+    titleFr: null,
+    origin: null,
+    stageLabelAr: "صادق عليه مجلس النواب - القراءة 1",
+    sourceUrl:
+      "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D9%86%D8%B5%D9%88%D8%B5-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/mshrw-qanwn-almalyt-rqm-6026-llsnt-almalyt-2027",
+    fetchedAt: "2026-11-27T23:00:49.705271+00:00",
+    documents: [],
+  },
+  {
+    id: "demo-bill-rep-05-26",
+    chamberCode: "representants",
+    chamberAr: "مجلس النواب",
+    chamberFr: "Chambre des représentants",
+    billNumberAr: "05.26",
+    titleAr:
+      "مشروع قانون رقم 05.26 يتعلق بنظام الأرصاد الجوية والمناخ وبإحداث الوكالة المغربية للأرصاد الجوية والمناخ",
+    titleFr: null,
+    origin: null,
+    stageLabelAr: "قيد الدرس - القراءة 1 – أحيل على اللجنة",
+    sourceUrl:
+      "https://www.chambredesrepresentants.ma/ar/%D8%A7%D9%84%D9%86%D8%B5%D9%88%D8%B5-%D8%A7%D9%84%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/mshrw-qanwn-rqm-0526-ytlq-bnzam-alarsad-aljwyt-walmnakh-wbahdath-alwkalt-0",
+    fetchedAt: "2026-11-27T23:00:49.705271+00:00",
+    documents: [],
+  },
+  {
+    id: "demo-bill-con-60-26",
+    chamberCode: "conseillers",
+    chamberAr: "مجلس المستشارين",
+    chamberFr: "Chambre des conseillers",
+    billNumberAr: "60.26",
+    titleAr: "مشروع قانون المالية رقم 60.26 للسنة المالية 2027",
+    titleFr: null,
+    origin: "ورد على المجلس من مجلس النواب",
+    stageLabelAr:
+      "- ورد على المجلس من مجلس النواب - نص مشروع قانون المالية كما أحيل إلى مجلس المستشارين",
+    sourceUrl:
+      "https://www.chambredesconseillers.ma/docs/%D9%86%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%B1%D9%82%D9%85%2060.26%20%D9%84%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%202027.pdf",
+    fetchedAt: "2026-11-27T23:02:24.874609+00:00",
+    documents: [
+      {
+        role: "bill_text",
+        labelAr:
+          "%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%B1%D9%82%D9%85%2060.26%20%D9%84%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%202027.pdf",
+        labelFr:
+          "%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%B1%D9%82%D9%85%2060.26%20%D9%84%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%202027.pdf",
+        sourceUrl:
+          "https://www.chambredesconseillers.ma/docs/%D9%86%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%20%D8%B1%D9%82%D9%85%2060.26%20%D9%84%D9%84%D8%B3%D9%86%D8%A9%20%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9%202027.pdf",
+      },
+    ],
+  },
+  {
+    id: "demo-bill-con-40-26",
+    chamberCode: "conseillers",
+    chamberAr: "مجلس المستشارين",
+    chamberFr: "Chambre des conseillers",
+    billNumberAr: "40.26",
+    titleAr:
+      "مشروع قانون رقم 40.26 بشأن إحداث المدرسة متعددة التخصصات للعلوم الزراعية وعلوم الأحياء بأكادير",
+    titleFr: null,
+    origin: "ورد على المجلس من مجلس النواب",
+    stageLabelAr:
+      "- ورد على المجلس من مجلس النواب بتاريخ 14 يوليوز 2026؛ - مشروع القانون كما أحيل على مجلس المستشارين - أحيل إلى لجنة القطاعات الانتاجية بتاريخ 21 يوليوز 2026.",
+    sourceUrl:
+      "https://www.chambredesconseillers.ma/docs/%D9%86%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2040.26%20%D9%83%D9%85%D8%A7%20%D9%88%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86.pdf",
+    fetchedAt: "2026-11-27T23:02:24.874609+00:00",
+    documents: [
+      {
+        role: "bill_text",
+        labelAr:
+          "%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2040.26%20%D9%83%D9%85%D8%A7%20%D9%88%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86.pdf",
+        labelFr:
+          "%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2040.26%20%D9%83%D9%85%D8%A7%20%D9%88%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86.pdf",
+        sourceUrl:
+          "https://www.chambredesconseillers.ma/docs/%D9%86%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B4%D8%B1%D9%8A%D8%B9%D9%8A%D8%A9/%D9%85%D8%B4%D8%B1%D9%88%D8%B9%20%D9%82%D8%A7%D9%86%D9%88%D9%86%20%D8%B1%D9%82%D9%85%2040.26%20%D9%83%D9%85%D8%A7%20%D9%88%D8%B1%D8%AF%20%D8%B9%D9%84%D9%89%20%D9%85%D8%AC%D9%84%D8%B3%20%D8%A7%D9%84%D9%85%D8%B3%D8%AA%D8%B4%D8%A7%D8%B1%D9%8A%D9%86.pdf",
+      },
+    ],
+  },
+];
+
+export const demoReports: ReportRecord[] = [
+  {
+    id: "demo-report-committee-60-26",
+    chamberCode: "representants",
+    chamberAr: "مجلس النواب",
+    chamberFr: "Chambre des représentants",
+    reportKind: "committee",
+    titleAr: "مشروع قانون المالية رقم 60.26 للسنة المالية 2027 - تقرير اللجنة في القراءة الأولى",
+    titleFr: null,
+    sectionLabelAr: null,
+    committeeNameAr: null,
+    publishedDate: null,
+    bill: {
+      id: "demo-bill-rep-60-26",
+      billNumberAr: "60.26",
+      titleAr: "مشروع قانون المالية رقم 60.26 للسنة المالية 2027",
+      titleFr: null,
+    },
+    document: {
+      role: "committee_report",
+      labelAr: "1erepartieUP.pdf",
+      labelFr: "1erepartieUP.pdf",
+      sourceUrl: "https://www.chambredesrepresentants.ma/sites/default/files/loi/1erepartieUP.pdf",
+    },
+    sourceUrl: "https://www.chambredesrepresentants.ma/sites/default/files/loi/1erepartieUP.pdf",
+    fetchedAt: "2026-11-27T23:00:42.495749+00:00",
+  },
+  {
+    id: "demo-report-committee-51-17",
+    chamberCode: "representants",
+    chamberAr: "مجلس النواب",
+    chamberFr: "Chambre des représentants",
+    reportKind: "committee",
+    titleAr:
+      "مقترح قانون-إطار يقضي بتتميم المادة 59 من القانون –الإطار رقم 51.17 يتعلق بمنظومة التربية والتكوين والبحث العلمي - تقرير اللجنة في القراءة الأولى",
+    titleFr: null,
+    sectionLabelAr: null,
+    committeeNameAr: null,
+    publishedDate: null,
+    bill: null,
+    document: {
+      role: "committee_report",
+      labelAr: "S45C-925070410390_2.pdf",
+      labelFr: "S45C-925070410390_2.pdf",
+      sourceUrl:
+        "https://www.chambredesrepresentants.ma/sites/default/files/loi/S45C-925070410390_2.pdf",
+    },
+    sourceUrl:
+      "https://www.chambredesrepresentants.ma/sites/default/files/loi/S45C-925070410390_2.pdf",
+    fetchedAt: "2026-11-27T23:00:42.495749+00:00",
+  },
+  {
+    id: "demo-report-activity-ar",
+    chamberCode: "conseillers",
+    chamberAr: "مجلس المستشارين",
+    chamberFr: "Chambre des conseillers",
+    reportKind: "activity",
+    titleAr: "العربية",
+    titleFr: null,
+    sectionLabelAr: "حصيلة مجلس المستشارين 2024 ـ 2025",
+    committeeNameAr: null,
+    publishedDate: null,
+    bill: null,
+    document: {
+      role: "activity_report",
+      labelAr:
+        "%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.pdf",
+      labelFr:
+        "%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.pdf",
+      sourceUrl:
+        "https://chambredesconseillers.ma/docs/hassila_gov/2024-2025/%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.pdf",
+    },
+    sourceUrl:
+      "https://chambredesconseillers.ma/docs/hassila_gov/2024-2025/%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%B9%D8%B1%D8%A8%D9%8A%D8%A9.pdf",
+    fetchedAt: "2026-11-27T23:04:20.879581+00:00",
+  },
+  {
+    id: "demo-report-activity-zgh",
+    chamberCode: "conseillers",
+    chamberAr: "مجلس المستشارين",
+    chamberFr: "Chambre des conseillers",
+    reportKind: "activity",
+    titleAr: "الأمازيغية",
+    titleFr: null,
+    sectionLabelAr: "حصيلة مجلس المستشارين 2024 ـ 2025",
+    committeeNameAr: null,
+    publishedDate: null,
+    bill: null,
+    document: {
+      role: "activity_report",
+      labelAr:
+        "%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D8%B2%D9%8A%D8%BA%D9%8A%D8%A9.pdf",
+      labelFr:
+        "%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D8%B2%D9%8A%D8%BA%D9%8A%D8%A9.pdf",
+      sourceUrl:
+        "https://chambredesconseillers.ma/docs/hassila_gov/2024-2025/%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D8%B2%D9%8A%D8%BA%D9%8A%D8%A9.pdf",
+    },
+    sourceUrl:
+      "https://chambredesconseillers.ma/docs/hassila_gov/2024-2025/%D8%A7%D9%84%D9%85%D9%84%D8%AE%D8%B5%20%D8%A7%D9%84%D8%AA%D9%86%D9%81%D9%8A%D8%B0%D9%8A%20%D8%A8%D8%A7%D9%84%D9%84%D8%BA%D8%A9%20%D8%A7%D9%84%D8%A3%D9%85%D8%A7%D8%B2%D9%8A%D8%BA%D9%8A%D8%A9.pdf",
+    fetchedAt: "2026-11-27T23:04:20.879581+00:00",
   },
 ];
 

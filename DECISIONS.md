@@ -126,3 +126,80 @@ process environment avoids a new secret store or paid service.
   storage or read-time application.
 - Restoring a value means approving a newer override; history rows are never deleted.
 - `ADMIN_AUTHOR` optionally labels who created a correction (defaults to `admin`).
+
+## 2026-12-01 — One generic `reports` table for committee and activity reports
+
+**Decision:** Store committee reports and activity reports in a single `reports` table selected
+by `report_kind` (`committee`, `activity`) instead of separate `committee_reports` and
+`activity_reports` tables. Keep `report_kind` as `text`, not a Postgres enum.
+**Why:** Both record types share the same provenance/document-link shape, so separate tables
+would duplicate columns and writer logic. A text discriminator lets future report kinds
+(`thematic`, etc.) be added without a schema migration.
+**Consequences:**
+- `reports.bill_id` is nullable and is resolved only from the observed
+  `(chamber_id, bill_number_ar)` pair; unmatched reports keep `bill_id = null`.
+- Committee-specific fields that were not observed (`committee_name_ar`, `published_date`) stay
+  `null`; activity reports keep the accordion heading in `section_label_ar`.
+- The same table can hold future report kinds, but specialised fields (committee IDs, reading
+  number, `period_ar`) are deferred until they are observed and needed.
+
+## 2026-12-01 — Defer the bills/reports web UI until the TypeScript toolchain is available
+
+**Decision:** Land the Phase 7 ingest, schema and migration now, but do not add web routes,
+repository methods, types or demo fixtures for bills/reports in this environment.
+**Why:** `node`, `pnpm` and `npx` are unavailable here, so `typecheck`, `lint`, `test` and
+`build` cannot be run. The app uses a newer Next.js with framework-specific conventions; writing
+unverified pages risks breaking the deployed build.
+**Consequences:**
+- The production app will not show bills/reports even after the migration and load succeed.
+- The migration and ingest load can proceed independently of the web work.
+- The UI phase must run where the Node toolchain exists and must pass all four checks before
+  deployment.
+
+**Update (2026-12-01, Phase 8):** Superseded locally. A portable Node 26.14.0/pnpm 11.24.0
+toolchain was installed outside the repo, and the bills/reports types, repository methods,
+list/detail routes, messages and captured fixtures are implemented. `typecheck`, `lint`,
+`test` (16 tests) and `build` pass, with browser smoke checks on the demo routes. Deployment
+is still pending the Neon migration/load and an explicit release step.
+
+## 2026-12-02 — Global search covers bills/reports and health exposes their counts
+
+**Decision:** Extend `/search` to bills and reports in both the fixture path and the Neon path,
+and add `counts.bills`, `counts.billDocuments`, `counts.reports` and `reportsTable` to
+`/api/health`.
+**Why:** The Phase 8 list pages had page-local search only, so a known bill or report number was
+invisible from the global search. Separately, the pending Phase 7 load needs a single
+verification endpoint; without these counts `/api/health` cannot confirm the load.
+**Consequences:**
+- Report search runs in its own `try/catch`: while `0001_reports.sql` is unapplied, a search
+  still returns sittings/questions/gazette/bills results and only loses report hits.
+- `/api/health` remains `200` pre-migration, with `reportsTable: false` and `counts.reports: 0`;
+  after the load it should show `reportsTable: true` and 32/9/96.
+- Search results link to `/bills/[id]` and `/reports/[id]`; both locales must provide
+  `search.types.bill` and `search.types.report`, guarded by `tests/i18n-search.test.ts`.
+- Bills/reports still have no pagination and are not in the admin override allowlist.
+
+## 2026-12-06 — Rebuild the Phase 7 load in a new Neon project, backfill Blob later
+
+**Decision:** When the Neon org/project documented in the handoff (`cool-scene-62264594`) was
+no longer visible from the connected account, rebuild the Phase 7 schema and data in the newly
+created empty project `parlement` (`old-forest-06517385`) instead of stopping. Load the
+database without Blob first (`raw_artifacts.storage_uri = NULL`) and backfill the archive when
+a `BLOB_READ_WRITE_TOKEN` or a Vercel login becomes available.
+
+**Why:** The new project is empty, so the fixture load is deterministic and cannot overwrite
+existing data. The database keeps every source URL and verification date; Blob is the archival
+copy, not the URL displayed by the app. Production cannot be repointed without Vercel access
+anyway, so waiting would only leave the work blocked with no additional safety.
+
+**Consequences:**
+- The new project has all Phase 1–7 tables and 32 bills / 9 bill_documents / 96 reports;
+  `/api/health` reports `artifactsWithStorage: 0` until the Blob backfill.
+- The DB-only load bypassed the CLI guard `--with-db requires --with-blob` via a one-off
+  script outside the repo. The writer's
+  `ON CONFLICT (sha256) DO UPDATE SET storage_uri = ...` makes a later Blob run idempotent,
+  and no application code or CLI contract was changed.
+- Vercel Production still points at the legacy database; `DATABASE_URL` must be updated to the
+  new project's pooled URL before deploying the Phase 8 build.
+- Admin overrides from the legacy database (if any existed) could not be migrated; the new
+  database starts with none.

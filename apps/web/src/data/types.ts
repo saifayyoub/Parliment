@@ -5,7 +5,15 @@ export type SourceMeta = {
 };
 
 export type LinkedDocument = {
-  role: "minutes" | "agenda" | "gazette_pdf" | "other";
+  role:
+    | "minutes"
+    | "agenda"
+    | "gazette_pdf"
+    | "bill_text"
+    | "committee_report"
+    | "activity_report"
+    | "thematic_report"
+    | "other";
   labelAr: string;
   labelFr: string;
   sourceUrl: string;
@@ -59,9 +67,55 @@ export type GazetteRecord = SourceMeta & {
   document: LinkedDocument | null;
 };
 
+export type BillRecord = SourceMeta & {
+  id: string;
+  chamberCode: "representants" | "conseillers";
+  chamberAr: string;
+  chamberFr: string;
+  billNumberAr: string | null;
+  titleAr: string | null;
+  titleFr: string | null;
+  origin: string | null;
+  stageLabelAr: string | null;
+  documents: LinkedDocument[];
+};
+
+export type LinkedBill = {
+  id: string;
+  billNumberAr: string | null;
+  titleAr: string | null;
+  titleFr: string | null;
+};
+
+export type ReportKind = "committee" | "activity" | "other";
+
+export type ReportRecord = SourceMeta & {
+  id: string;
+  chamberCode: "representants" | "conseillers";
+  chamberAr: string;
+  chamberFr: string;
+  reportKind: ReportKind;
+  titleAr: string | null;
+  titleFr: string | null;
+  sectionLabelAr: string | null;
+  committeeNameAr: string | null;
+  publishedDate: string | null;
+  bill: LinkedBill | null;
+  document: LinkedDocument | null;
+};
+
+export type BillDetail = BillRecord & {
+  reports: ReportRecord[];
+  isDemo: boolean;
+};
+
+export type ReportDetail = ReportRecord & {
+  isDemo: boolean;
+};
+
 export type SearchRecord = {
   id: string;
-  type: "sitting" | "question" | "gazette";
+  type: "sitting" | "question" | "gazette" | "bill" | "report";
   labelAr: string;
   labelFr: string;
   hrefSuffix: string;

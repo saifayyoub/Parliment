@@ -64,6 +64,22 @@ def text_after_label(text: str | None, label: str) -> str | None:
     return clean_text(cleaned[match.end() :].lstrip(": \n"), preserve_lines=True)
 
 
+_BILL_NUMBER = re.compile(r"رقم\s+([0-9]+(?:\.[0-9]+)*)")
+
+
+def bill_number_ar(value: str | None) -> str | None:
+    """Return the observed bill number phrase, never a reconstructed number."""
+    text = clean_text(value)
+    if not text:
+        return None
+    match = _BILL_NUMBER.search(text)
+    return match[1] if match else None
+
+
+def is_pdf_url(value: str | None) -> bool:
+    return bool(value and value.lower().split("?", 1)[0].endswith(".pdf"))
+
+
 def assertion(
     fixture: LoadedFixture,
     entity_table: str,

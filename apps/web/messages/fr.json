@@ -7,6 +7,8 @@
     "home": "Accueil",
     "sittings": "Séances",
     "questions": "Questions",
+    "bills": "Projets de loi",
+    "reports": "Rapports",
     "gazette": "Bulletin officiel",
     "search": "Recherche",
     "skipToContent": "Aller au contenu"
@@ -39,14 +41,34 @@
     "indexExcerpt": "Extrait du sommaire",
     "back": "Retour à la liste",
     "all": "Tous",
-    "readMore": "Détails"
+    "readMore": "Détails",
+    "billNumber": "Numéro du projet",
+    "billDocument": "Texte du projet",
+    "origin": "Origine",
+    "stage": "Étape",
+    "reportKind": "Type de rapport",
+    "reportKinds": {
+      "committee": "Rapport de commission",
+      "activity": "Rapport d'activité",
+      "other": "Autre rapport"
+    },
+    "committee": "Commission",
+    "section": "Section",
+    "linkedBill": "Projet de loi lié",
+    "relatedReports": "Rapports liés",
+    "reportDocument": "Document du rapport",
+    "documents": "Documents",
+    "notLinked": "Aucun projet de loi rattaché dans les données observées",
+    "viewBill": "Voir le projet de loi"
   },
   "home": {
     "kicker": "Parlement marocain",
     "heroTitle": "Toutes les séances, au même endroit",
-    "heroText": "Parcourez les séances des deux chambres, les questions et le bulletin officiel. Chaque fiche porte le lien vers la source officielle et la date de vérification du texte original.",
+    "heroText": "Parcourez les séances des deux chambres, les questions, les projets de loi, les rapports et le bulletin officiel. Chaque fiche porte le lien vers la source officielle et la date de vérification du texte original.",
     "browseSittings": "Voir les séances",
     "browseQuestions": "Voir les questions",
+    "browseBills": "Voir les projets de loi",
+    "browseReports": "Voir les rapports",
     "latestTitle": "Dernières fiches",
     "principlesTitle": "Règles de publication",
     "principles": [
@@ -70,6 +92,30 @@
     "subtitle": "Questions orales et écrites, avec les dates de réponse telles que publiées par les sources officielles.",
     "empty": "Aucune question publiée pour le moment."
   },
+  "bills": {
+    "title": "Projets de loi",
+    "subtitle": "Projets déposés ou transmis, avec l'étape observée et les documents officiels disponibles.",
+    "searchLabel": "Rechercher dans les projets de loi",
+    "searchPlaceholder": "Numéro, titre, origine ou étape",
+    "searchButton": "Rechercher",
+    "empty": "Aucun projet de loi correspondant pour le moment.",
+    "detailTitle": "Détail du projet de loi",
+    "relatedDocuments": "Documents du projet",
+    "relatedReports": "Rapports liés"
+  },
+  "reports": {
+    "title": "Rapports parlementaires",
+    "subtitle": "Rapports de commission et rapports d'activité, avec document officiel et rattachement observé.",
+    "searchLabel": "Rechercher dans les rapports",
+    "searchPlaceholder": "Titre, section, commission ou projet lié",
+    "searchButton": "Rechercher",
+    "empty": "Aucun rapport correspondant pour le moment.",
+    "detailTitle": "Détail du rapport",
+    "committeeTitle": "Rapports de commission",
+    "activityTitle": "Rapports d'activité",
+    "otherTitle": "Autres rapports",
+    "relatedDocuments": "Document du rapport"
+  },
   "gazette": {
     "title": "Bulletin officiel de la Chambre",
     "subtitle": "Numéros publiés avec date de parution, sommaire et fichier officiel.",
@@ -77,14 +123,16 @@
   },
   "search": {
     "title": "Rechercher dans les registres",
-    "placeholder": "Rechercher une séance, une question ou un numéro",
+    "placeholder": "Rechercher une séance, une question, un projet de loi, un rapport ou un numéro",
     "button": "Rechercher",
     "empty": "Aucun résultat. Essayez un autre mot-clé.",
     "results": "résultat(s)",
     "types": {
       "sitting": "Séance",
       "question": "Question",
-      "gazette": "Numéro du bulletin"
+      "gazette": "Numéro du bulletin",
+      "bill": "Projet de loi",
+      "report": "Rapport"
     }
   },
   "footer": {

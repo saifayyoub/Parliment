@@ -34,8 +34,8 @@ something could not be verified it is marked **UNVERIFIED** rather than guessed.
 | Agenda | `/ar/agenda?page=N`; sidebar also links `/ar/agenda-seances-plenieres` | Upcoming sittings/agenda notices | `?page=N`; 3 fixtures captured |
 | Sitting announcement | `/ar/<slug>` e.g. `/ar/Seance201126` | Announcement text, date/time, YouTube live link | n/a |
 | Video archive | `/ar/webtv?page=N` | Past sitting videos, usually YouTube embeds | `?page=N`; 3 fixtures captured |
-| Committee reports | `/ar/التشريع/تقارير-اللجان?page=N` | `.news-item` cards; title links to a text item, PDF links labelled `تقرير اللجنة في القراءة الأولى`; counter `إظهار النتائج 1 - 2 من 2`. | Pager markup empty on page 0; pages 1–4 may repeat — de-duplicate by source URL |
-| Government bills | `/ar/التشريع/مشاريع-القوانين?page=N` | `.f-item` cards with `.loi-header` stage label, title `<p>`, committee links `.lw-link`. Stage labels observed: `صادق عليه مجلس النواب - القراءة 1`, `قيد الدرس - القراءة 1 – أحيل على اللجنة`. | `?page=N`; 5 fixtures captured |
+| Committee reports | `/ar/التشريع/تقارير-اللجان?page=N` | `.news-item` cards; title links to a text item, PDF links labelled `تقرير اللجنة في القراءة الأولى`; counter `إظهار النتائج 1 - 2 من 2`. Two records captured, each with a PDF. | Pager markup empty on page 0; pages 1–4 may repeat — de-duplicate by source URL |
+| Government bills | `/ar/التشريع/مشاريع-القوانين?page=N` | `.f-item` cards with `.loi-header` stage label, title `<p>`, committee links `.lw-link`. Stage labels observed: `صادق عليه مجلس النواب - القراءة 1`, `قيد الدرس - القراءة 1 – أحيل على اللجنة`. 23 bill cards captured (18 on page 0, 5 on page 1). | `?page=N`; 5 fixtures captured |
 | Private members' bills | `/ar/التشريع/لائحة مقترحات القوانين` | Private bills list | UNVERIFIED pagination |
 | Adopted texts | `/ar/التشريع/النصوص التي صادق عليها مجلس النواب` | Texts approved by the chamber | UNVERIFIED pagination |
 | Weekly oral questions | `/ar/مراقبة-العمل-الحكومي/الأسـئلة-الشفوية?page=N` — note the **tatweel** in `الأسـئلة` | `.q-block3` items: `السؤال`, `التاريخ`, `صاحب(ة) السؤال`; detail page adds `رقم السؤال`, `الموضوع`, `تاريخ الجواب`, group, authors, full question text. | `?page=N`; 3 list + 1 item fixture |
@@ -123,7 +123,7 @@ These map onto a `sitting_type` enum with an explicit `sub_type`; do not collaps
 | Minutes PDF (archive) | `/docs/seances/archive-<n>.pdf` e.g. `archive-497.pdf`, `archive-283.pdf` | Older minutes, often scanned/OCR'd, mixed Hijri + Gregorian headers | n/a |
 | Agenda PDF | `/docs/seances/ordre_du_jour/<filename>.pdf` | Sitting agenda | n/a — UNVERIFIED from fixtures |
 | Official gazette / debates | `/ar/bulletin_officiel` (`الجريدة الرسمية للبرلمان` / `نشرة مداولات مجلس المستشارين`) | Numbered issues with published debates | UNVERIFIED |
-| Government bills | `/ar/مشاريع-القوانين` | Bills under study | No pager in fixture |
+| Government bills | `/ar/مشاريع-القوانين` | Bills under study | 10 rows with PDF links; one duplicate `25.14.pdf` URL |
 | Private bills | `/ar/مقترحات-القوانين-0` | Private members' bills | UNVERIFIED |
 | Adopted texts | `/ar/النصوص-0` | Texts voted by the chamber | UNVERIFIED |
 | Questions agenda | `/ar/جدول أعمال جلسات الأسئلة?field_trimestre_tid=All&page=N` | Weekly oral-question agendas | Last page observed `49`; 3 fixtures captured |
@@ -134,7 +134,7 @@ These map onto a `sitting_type` enum with an explicit `sub_type`; do not collaps
 | Thematic group reports | `/ar/تقارير-المجموعات-الموضوعاتية-المؤقتة` | Temporary thematic group reports | UNVERIFIED |
 | Committees | `/ar/تركيبة-و-أشغال-اللجان` (quick tab `?qt-comp_activ_comm=1`) | Standing committee composition and work | n/a |
 | Groups | `/ar/الفرق-والمجموعات-البرلمانية-2021-2027` | Groups page **still labelled 2021–2027** despite the 2026–2031 legislature; treat its date label as stale | n/a |
-| Activity report | `/حصيلة-مجلس-المستشارين` (root-level link) | Chamber activity record | n/a |
+| Activity report | `/حصيلة-مجلس-المستشارين` (root-level link) | Chamber activity record: accordion headings (e.g. `حصيلة مجلس المستشارين 2024 ـ 2025`) with PDF links. 94 accepted on the approved host; 3 `ebureau.chambredesconseillers.ma` links skipped. | n/a |
 | Parliamentary magazine | `/ar/المجلة-البرلمانية-لمجلس-المستشارين-3`, `/docs/jarida/...pdf` | Periodic magazine | UNVERIFIED |
 | Internal newsletter | `/ar/النشرة-الداخلية`, `/docs/notes/عدد <n>.pdf` | Internal bulletin | UNVERIFIED |
 | Videos | `/ar/video` | Sitting videos | 1 fixture captured |

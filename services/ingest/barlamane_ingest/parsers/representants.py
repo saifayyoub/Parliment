@@ -6,16 +6,28 @@ import re
 from urllib.parse import urlparse
 
 from ..models import (
+    BillRecord,
     ExtractedDocument,
     GazetteRecord,
     LoadedFixture,
     ParseResult,
     QuestionRecord,
+    ReportRecord,
     SittingRecord,
     SourceAssertion,
 )
 from ..normalize import clean_text, is_unanswered, normalize_unanswered, optional_int, parse_date
-from .common import absolute_url, assertion, field_table, field_text, make_soup, node_text, text_after_label
+from .common import (
+    absolute_url,
+    assertion,
+    bill_number_ar,
+    field_table,
+    field_text,
+    is_pdf_url,
+    make_soup,
+    node_text,
+    text_after_label,
+)
 
 
 def _kind_from_label(label: str | None) -> str:
@@ -33,16 +45,25 @@ def _kind_from_label(label: str | None) -> str:
     return "other"
 
 
+def _assert_fields_for(
+    fixture: LoadedFixture,
+    entity_table: str,
+    entity_ref: str,
+    values: dict[str, object],
+) -> list[SourceAssertion]:
+    return [
+        assertion(fixture, entity_table, entity_ref, field, value)
+        for field, value in values.items()
+        if value is not None
+    ]
+
+
 def _assert_fields(
     fixture: LoadedFixture,
     entity_ref: str,
     values: dict[str, object],
 ) -> list[SourceAssertion]:
-    return [
-        assertion(fixture, "sittings", entity_ref, field, value)
-        for field, value in values.items()
-        if value is not None
-    ]
+    return _assert_fields_for(fixture, "sittings", entity_ref, values)
 
 
 def parse_sitting_item(fixture: LoadedFixture) -> ParseResult:
@@ -270,3 +291,157 @@ def parse_gazette_issue(fixture: LoadedFixture) -> ParseResult:
         if value is not None
     ]
     return ParseResult(gazettes=(record,), assertions=tuple(assertions))
+
+
+def parse_bills_listing(fixture: LoadedFixture) -> ParseResult:
+    """Parse the observed Representants government-bill listing cards."""
+    soup = make_soup(fixture)
+    records: list[BillRecord] = []
+    assertions: list[SourceAssertion] = []
+    warnings: list[str] = []
+
+    for item in soup.select(".f-item"):
+        link = item.select_one("h3 a[href]")
+        source_url = absolute_url(fixture, link.get("href") if link else None)
+        if not source_url:
+            warnings.append(f"{fixture.slug}: bill card has no observed detail URL")
+            continue
+
+        title_ar = node_text(item.select_one("h3 p"))
+        stage_label_ar = node_text(item.select_one(".loi-header"))
+        committee_name_ar = node_text(item.select_one("a.lw-link"))
+        number = bill_number_ar(title_ar)
+        record = BillRecord(
+            chamber_code="representants",
+            bill_number_ar=number,
+            title_ar=title_ar,
+            stage_label_ar=stage_label_ar,
+            context={
+                "committee_name_ar": committee_name_ar,
+                "listing_url": fixture.url,
+            },
+            source_url=source_url,
+            source_fetched_at=fixture.fetched_at,
+            raw_sha256=fixture.sha256,
+            entity_ref=source_url,
+            extraction_quality="high" if title_ar and number else "medium",
+            needs_review=not bool(title_ar and number),
+        )
+        records.append(record)
+        assertions.extend(
+            _assert_fields_for(
+                fixture,
+                "bills",
+                record.entity_ref,
+                {
+                    "bill_number_ar": number,
+                    "title_ar": title_ar,
+                    "stage_label_ar": stage_label_ar,
+                    "committee_name_ar": committee_name_ar,
+                    "detail_url": source_url,
+                },
+            )
+        )
+
+    return ParseResult(
+        bills=tuple(records),
+        assertions=tuple(assertions),
+        warnings=tuple(warnings),
+    )
+
+
+def parse_committee_reports(fixture: LoadedFixture) -> ParseResult:
+    """Parse observed committee-report cards and their authoritative PDF links."""
+    soup = make_soup(fixture)
+    records: list[ReportRecord] = []
+    documents: list[ExtractedDocument] = []
+    assertions: list[SourceAssertion] = []
+    warnings: list[str] = []
+
+    for item in soup.select(".news-item"):
+        title_ar = node_text(item)
+        if not title_ar:
+            continue
+
+        pdf_links = [
+            link
+            for link in item.select("a[href]")
+            if is_pdf_url(absolute_url(fixture, link.get("href")))
+        ]
+        if not pdf_links:
+            warnings.append(f"{fixture.slug}: committee report has no observed PDF link")
+            continue
+        link = pdf_links[0]
+        document_url = absolute_url(fixture, link.get("href"))
+        if not document_url:
+            continue
+        if len(pdf_links) > 1:
+            warnings.append(
+                f"{fixture.slug}: committee report has {len(pdf_links)} observed PDFs; "
+                "only the first is linked"
+            )
+
+        bill_title_ar = None
+        report_label_ar = None
+        if " - " in title_ar:
+            left, right = title_ar.rsplit(" - ", 1)
+            if "تقرير" in right:
+                bill_title_ar = left
+                report_label_ar = right
+
+        time_node = item.find("time", datetime=True)
+        published_date = parse_date(time_node.get("datetime")) if time_node else None
+
+        document = ExtractedDocument(
+            document_type="committee_report",
+            source_url=document_url,
+            original_filename=urlparse(document_url).path.rsplit("/", 1)[-1] or None,
+            source_fetched_at=fixture.fetched_at,
+            raw_sha256=fixture.sha256,
+            mime_type="application/pdf",
+        )
+        number = bill_number_ar(bill_title_ar or title_ar)
+        record = ReportRecord(
+            chamber_code="representants",
+            report_kind="committee",
+            title_ar=title_ar,
+            published_date=published_date,
+            bill_number_ar=number,
+            context={
+                "bill_title_ar": bill_title_ar,
+                "report_label_ar": report_label_ar,
+                "listing_url": fixture.url,
+            },
+            source_url=document_url,
+            source_fetched_at=fixture.fetched_at,
+            raw_sha256=fixture.sha256,
+            entity_ref=document_url,
+            extraction_quality="high" if bill_title_ar and report_label_ar else "medium",
+            needs_review=not bool(bill_title_ar and report_label_ar),
+            document=document,
+        )
+        records.append(record)
+        documents.append(document)
+        assertions.extend(
+            _assert_fields_for(
+                fixture,
+                "reports",
+                record.entity_ref,
+                {
+                    "report_kind": record.report_kind,
+                    "title_ar": title_ar,
+                    "bill_title_ar": bill_title_ar,
+                    "report_label_ar": report_label_ar,
+                    "bill_number_ar": number,
+                    "published_date": published_date,
+                    "pdf_url": document_url,
+                },
+            )
+        )
+
+    return ParseResult(
+        reports=tuple(records),
+        documents=tuple(documents),
+        assertions=tuple(assertions),
+        warnings=tuple(warnings),
+    )

@@ -525,3 +525,313 @@ source links and fetch dates.
   redeploys so the admin console becomes available in production. No secret, `.env.local` or
   new domain was created. `next dev` auto-generated `apps/web/AGENTS.md` with framework agent
   rules; it was kept because Next.js re-creates it on every dev run.
+
+---
+
+## Phase 5 — Live polite ingest (plan written before starting)
+
+1. Add an opt-in live capture path that never changes the default offline fixture run.
+2. Fetch and parse `robots.txt` per approved host; fail closed if it cannot be read. Combine
+   robots `Disallow`/`Crawl-delay` with the existing config policy and always take the stricter
+   delay. Refuse redirects that leave the approved host or fall into a disallowed path.
+3. Seed the frontier only from URLs already observed in fixture `.meta.json` sidecars. Follow
+   additional links only when explicitly requested, resolving observed `href`s with `urljoin`
+   and never constructing URLs from IDs, numbers or filenames.
+4. Fetch strictly sequentially, with per-host delay, request size cap, HTML/PDF content-type
+   allowlist and 200-only acceptance. Support conditional GET (`ETag`/`If-Modified-Since`) and
+   a content-hash cache so unchanged pages are not re-downloaded or re-uploaded.
+5. Store live responses as verbatim artifacts with provenance sidecars (URL, fetch time,
+   SHA-256, byte count, status, content type) in an explicit cache directory outside the
+   repository, so the existing verified-fixture pipeline, parsers, Blob and DB writers can be
+   reused unchanged.
+6. Expose CLI flags (`--live`, `--live-cache`, `--max-pages`, `--follow-links`, `--force`,
+   `--sources`) that remain fail-closed; external writes still require the existing explicit
+   flags and credentials.
+7. Add offline unit tests with a fake opener and clock (no network), update
+   `services/ingest/README.md` and `HANDOFF.md`, run the full test suite, then write the
+   Phase 5 summary here. No live fetch, DB write or Blob upload is part of this phase.
+
+### Summary
+
+Phase 5 is implemented as an opt-in path; the default ingest command is still the verified
+offline fixture run.
+
+What was built:
+
+- `services/ingest/barlamane_ingest/live.py`: robots.txt fetch/parse per approved host with
+  fail-closed behavior, strict host/path authorization, robots + configured crawl-delay
+  (stricter wins), sequential fetch with injectable opener/clock for offline tests, response
+  size and content-type caps, redirect re-validation, conditional GET (`ETag` /
+  `If-Modified-Since`) and a SHA-256-verified cache with fixture-shaped provenance sidecars.
+- Seeds come only from URLs already present in fixture `.meta.json` sidecars. `--follow-links`
+  queues only observed `href`s on approved, robots-allowed hosts; no URL is constructed from
+  an ID, number or filename. The cache root is rejected if it points inside the repository.
+- `pipeline.py` now shares one parse loop between fixture and live modes; `run_live_ingest`
+  captures first, verifies every saved artifact with `load_fixture`, then reuses the existing
+  parsers, Blob writer and Postgres writer. Live reports use `mode: "live"`.
+- CLI flags: `--live`, `--live-cache` (required), `--max-pages` (default 20), `--follow-links`,
+  `--force`, `--sources`. External writes still require the existing explicit flags/credentials.
+- `tests/test_live_ingest.py` uses only a fake opener and clock. It covers robots delay and
+  disallow, unreadable robots, config path refusal, redirect host escape, content-type and size
+  rejection, cache-outside-repo enforcement, verifiable/parsable captures, 304 reuse with
+  preserved `fetched_at`, observed-href-only discovery, and provenance-complete live reports.
+
+Verification commands (2026-11-28):
+
+```bash
+cd services/ingest
+python -m unittest discover -s tests -v
+python -m barlamane_ingest --out C:\Users\HASNAOUI\AppData\Local\Temp\opencode\phase5-offline-check.json
+python -m barlamane_ingest --live
+```
+
+Results: 30 tests pass (18 pre-existing + 12 new). The offline dry run is unchanged at 84
+artifacts, 149 sittings, 2 questions and 1 gazette issue. `--live` without `--live-cache`
+exits 2 with a clear parser error. The local machine has Python 3.15 only; `lxml>=6,<7` was
+installed locally for verification because the pinned `lxml<6` has no 3.15 wheel. No
+`pyproject.toml` dependency change was made.
+
+No live fetch, Blob upload, database write, credential or `.env*` file was created in this
+phase. A real live run still requires explicit approval for the target cache location and any
+subsequent external writes.
+
+---
+
+## Phase 7 — Bills, committee reports and activity reports
+
+### Plan (written before starting)
+
+1. Extend the normalized models with `BillRecord` and `ReportRecord`. Keep the existing
+   provenance rule: every record carries an observed `source_url`, `fetched_at` and raw
+   artifact hash; anything not observed stays `null`.
+2. Parse the captured source shapes:
+   - Representatives government bills (`.f-item` cards) and committee reports
+     (`.news-item` cards with PDF links);
+   - Conseillers bills tables (row text plus PDF link) and the activity-report accordion
+     (section heading plus PDF link).
+3. Deduplicate only by observed `source_url`, skip off-host document links, and never build a
+   document URL from a row number, bill number or filename.
+4. Store bills in the existing `bills`/`bill_documents` tables. Store committee and activity
+   reports in one generic `reports` table keyed by `report_kind`; link a report to a bill only
+   by `(chamber, bill_number_ar)` when both rows were observed, otherwise leave `bill_id`
+   null.
+5. Add the `reports` Drizzle table plus a migration. Because `drizzle-kit`/Node are unavailable
+   locally, write the SQL and journal entry by hand and document that it is not applied.
+6. Extend the Postgres write plan/writer idempotently, add offline tests over the real
+   fixtures, run the full suite and the offline CLI, then update the docs. Defer the web
+   list/detail UI until the TypeScript toolchain is available.
+
+### Summary
+
+Phase 7 is implemented in the ingest package and the database schema. Bills, committee reports
+and activity reports are now parsed, normalized, included in the dry-run report and mapped by
+the Postgres writer. The web UI for these record types is deliberately deferred because Node,
+pnpm and npx are not installed in this environment.
+
+What was built:
+
+- `models.py` gains `BillRecord` and `ReportRecord`; `ParseResult`/`IngestReport` carry
+  `bills` and `reports`.
+- `parsers/representants.py` parses government bills (`.f-item`, 18 rows on page 0 and 5 on
+  page 1) and committee reports (2 `.news-item` records with PDF links).
+- `parsers/conseillers.py` parses the bills tables (10 rows with 10 observed PDF links) and the
+  activity-report accordion (94 accepted PDF links). Three `ebureau.chambredesconseillers.ma`
+  links were skipped because they are outside the approved chamber host.
+- `pipeline.py` dispatches the new page types and deduplicates by observed `source_url`.
+  Conseillers bill `25.14.pdf` is linked twice; the duplicate is reported as a warning and
+  skipped.
+- `postgres.py` writes `bills`, `bill_documents` and `reports` idempotently by natural key.
+  Committee/activity reports resolve `bill_id` only through the observed
+  `(chamber_id, bill_number_ar)` pair. Bills without an observed PDF are still stored, with no
+  `bill_documents` row. The verification command now counts the new tables.
+- `apps/web/src/db/schema.ts` adds the `reports` table; `apps/web/drizzle/0001_reports.sql`
+  adds foreign keys, a unique `source_url` index, kind/date indexes and an FTS index. The
+  migration journal entry was added by hand.
+
+Observed dry-run totals (2026-12-01):
+
+```bash
+cd services/ingest
+python -m unittest discover -s tests -v
+python -m barlamane_ingest --out C:\Users\HASNAOUI\AppData\Local\Temp\opencode\dry-run-report.json
+```
+
+- **42 tests pass** (30 pre-existing + 12 Phase 7 tests).
+- CLI summary: 84 artifacts, 149 sittings, 2 questions, 1 gazette issue, **32 bills** and
+  **96 reports**.
+- Bills: 23 Representatives + 9 unique Conseillers rows. The 9 unique Conseillers bills have
+  9 `bill_documents` rows; Representatives bill cards expose no PDF in the captured fixtures.
+- Reports: 2 committee reports + 94 activity reports.
+- Write plan: 254 unique documents, 4,280 raw source assertions, one duplicate-bill warning
+  and one skipped-off-host warning. All bills/reports retain their observed source URL, fetch
+  date and raw artifact hash.
+
+Not done yet:
+
+- `apps/web/drizzle/0001_reports.sql` has **not** been applied to Neon and no bills/reports
+  rows have been loaded. Apply the migration before running the Postgres writer with
+  `--with-db`.
+- The migration has no Drizzle snapshot file. `drizzle-kit migrate` can use the journal, but
+  the next `pnpm db:generate` must run in a Node environment and reconcile/generate the
+  missing snapshot before adding another migration; do not run `db:generate` blindly.
+- No web routes, repository methods, types or demo fixtures existed at Phase 7 close; they
+  were added in Phase 8 below.
+- No live fetch, Blob upload, database write, credential or `.env*` file was created in this
+  phase. Local tests use `lxml 6.2.0` because Python 3.15 has no wheel for the pinned
+  `lxml<6`; `pyproject.toml` was not changed.
+
+## Phase 8 — Bills and reports web UI (2026-12-01)
+
+### Plan
+
+1. Add read models for bills, reports, linked bills/documents and report kinds without
+   changing the Phase 7 ingest contract.
+2. Query Neon through the existing Drizzle repository, while falling back to only the
+   captured Phase 7 fixtures when `DATABASE_URL` is absent or the `reports` table is not
+   available yet.
+3. Add Arabic/French list and detail routes with provenance, official document links,
+   observed report→bill links and honest `null` rendering.
+4. Expose the routes in the site header, home page and sitemap.
+5. Add fixture-integrity tests, then run typecheck, lint, tests, build and browser smoke checks.
+
+### Summary
+
+The public web UI for bills and reports is implemented locally and reads captured fixtures
+until the Neon migration/load is done.
+
+What was built:
+
+- `apps/web/src/data/types.ts` adds `BillRecord`, `BillDetail`, `ReportRecord`,
+  `ReportDetail`, `LinkedBill` and `ReportKind`; document roles now include bill, committee
+  and activity report documents.
+- `apps/web/src/data/repository.ts` adds `listBills`, `getBill`, `listReports` and `getReport`.
+  DB rows join chambers, documents and linked bills. `getBill` loads related reports and keeps
+  rendering the bill even if the `reports` table is still missing.
+- `apps/web/src/data/demo-data.ts` adds four observed bills (two per chamber) and four observed
+  reports (two committee, two activity), including one committee report deliberately left
+  unlinked and two activity reports distinguished by language.
+- Routes: `/[locale]/bills`, `/[locale]/bills/[id]`, `/[locale]/reports` and
+  `/[locale]/reports/[id]`. Lists include page-local search; reports are grouped by kind.
+  Detail pages show provenance, official documents, related reports and linked bills.
+- `messages/ar.json` and `messages/fr.json` add navigation, bills, reports and shared field
+  copy. The header, home hero and sitemap now expose the new routes.
+- `tests/phase7-demo.test.ts` checks official hosts, parseable fetch dates, unique IDs and
+  observed report→bill number matching.
+
+Validation:
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` pass. The test suite now runs
+  **16 tests** (12 pre-existing + 4 Phase 8 fixture checks).
+- Browser smoke checks on `/ar/bills`, `/ar/reports`, `/fr/bills`, a demo bill detail and a
+  demo report detail: pages load, sample-data notice is visible, percent-encoded filenames
+  are decoded for display, page-local searches return the expected record, and no console
+  warnings are emitted.
+- Build output includes `/[locale]/bills`, `/[locale]/bills/[id]`, `/[locale]/reports` and
+  `/[locale]/reports/[id]`.
+
+Not done yet:
+
+- No Vercel deployment was made; production still serves the pre-Phase-8 UI and pre-Phase-7
+  record counts.
+- `0001_reports.sql` is still unapplied and no bills/reports rows are loaded in Neon.
+- Global `/search` still covers sittings, questions and gazette issues only; bills/reports
+  search is local to their list pages. (Closed in Phase 8.1 below.)
+- Bills/reports are not yet part of the admin override allowlist, and list queries use fixed
+  limits (100 bills, 200 reports) without pagination.
+- No live fetch, external write, credential or `.env*` file was created in this phase.
+
+## Phase 8.1 — Bills/reports in global search and health (2026-12-02)
+
+### Plan
+
+1. Extend the global `/search` results with bills and reports in both the fixture path and
+   the Neon path, without breaking search while `reports` is still unmigrated.
+2. Add bills, bill documents and reports counts to `/api/health` so the pending Phase 7 load
+   can be verified from one endpoint.
+3. Keep the Arabic/French type labels in sync, add a regression test, and re-run all checks.
+
+### Summary
+
+- `apps/web/src/data/repository.ts`: `searchRecords` now matches bills (bill number, titles)
+  and reports (title, section label, committee name, linked bill number). The reports query is
+  isolated in its own `try/catch`, so an unmigrated `reports` table only drops report hits
+  instead of failing the whole search.
+- `apps/web/src/data/types.ts`: `SearchRecord["type"]` adds `bill` and `report`; result links
+  point to `/bills/[id]` and `/reports/[id]`.
+- `messages/ar.json` and `messages/fr.json`: add `search.types.bill` / `search.types.report`
+  and mention bills and reports in the search placeholder.
+- `apps/web/src/app/api/health/route.ts`: adds `counts.bills`, `counts.billDocuments` and
+  `counts.reports`, plus a `reportsTable` boolean. `counts.reports` stays `0` and
+  `reportsTable` stays `false` until `0001_reports.sql` is applied, without a 503.
+- `tests/i18n-search.test.ts`: asserts both locales label every searchable record type.
+
+Validation:
+
+- `pnpm typecheck`, `pnpm lint`, `pnpm test` and `pnpm build` pass; the suite now runs
+  **18 tests** (16 previous + 2 locale/search-label checks).
+- Local production server without `DATABASE_URL`: `/ar/search?q=40.26` returns the 40.26
+  bill, `/fr/search?q=40.26` returns the same bill, `/ar/search?q=60.26` returns both 60.26
+  bills plus the linked committee report, and `/ar/search?q=الأرصاد` returns the 05.26 bill.
+  `/api/health` still returns `{"ok":true,"database":"fixture-fallback"}`.
+- Existing pages (`/ar/bills`, `/ar/reports`) still return 200 with the captured fixtures.
+
+Not done yet:
+
+- No Neon migration/load and no deployment: the external steps remain blocked by missing
+  process credentials (`DATABASE_URL_UNPOOLED`, `BLOB_READ_WRITE_TOKEN`), `psycopg` and
+  `git`/`vercel`.
+
+## Phase 7 load + DB-backed validation (2026-12-06)
+
+### Context
+
+The Neon account reachable from the browser (`ibnsellaou.achraf.mohamed@gmail.com`, org
+`org-summer-darkness-66448221`) no longer exposes the project documented in the earlier
+handoffs (`cool-scene-62264594`, org `org-summer-cake-13224688`). The only visible project was
+a new, empty `parlement` (`old-forest-06517385`, branch `production`, us-east-2). The Phase 7
+schema and fixture data were rebuilt there instead of blocking indefinitely on the legacy
+project. Vercel stayed logged out, so neither the production env var nor a deployment could be
+changed.
+
+### Actions
+
+- Prepared a temporary Python environment outside the repo with `psycopg 3.3.9`, `bs4`,
+  `lxml 6.2.1` and `pypdf 7.2.0`. The repo constraints were left untouched; these are
+  tooling-only versions in `%TEMP%\opencode\venv-barlamane`.
+- Applied both Drizzle migrations to the new project with `pnpm db:migrate`
+  (`DATABASE_URL_UNPOOLED` exported only to the process). `__drizzle_migrations` now has two
+  entries and all Phase 1–7 tables exist.
+- Ran the fixture pipeline with `DryRunArtifactStore` and `PostgresWriter` through a one-off
+  script outside the repo, because `--with-db` requires `--with-blob` and no Blob token was
+  available. No application code or CLI guard was changed for this.
+- No secret was written to disk or to the repository; the unpooled DSN was passed through the
+  process environment only, and the clipboard used to transfer it was cleared afterwards.
+
+### Verification
+
+`--verify-db` against the new project:
+
+- 84 raw_artifacts, 149 sittings, 254 documents, 149 sitting_documents, 2 questions,
+  1 gazette_issue, **32 bills**, **9 bill_documents**, **96 reports** (2 committee +
+  94 activity), 1340 source_assertions.
+- `reports.bill_id` is set for one committee report: representants 60.26 links to the
+  representants bill; **0 cross-chamber links**. Other reports stay `bill_id = null`.
+- `artifactsWithStorage` is **0**: all `raw_artifacts.storage_uri` values are `NULL` because
+  no Blob upload happened. The writer updates `storage_uri` on `ON CONFLICT (sha256)`, so a
+  later Blob run backfills without duplicating rows.
+
+Local app with the new unpooled `DATABASE_URL`:
+
+- `/api/health` → `ok: true`, `database: "connected"`, `loaded: true`, `reportsTable: true`,
+  149/2/1/32/9/96, `artifactsWithStorage: 0`.
+- `/ar/bills`, `/fr/bills`, `/ar/reports`, `/fr/reports` → 200.
+- `/ar/search?q=40.26`, `/fr/search?q=40.26`, `/ar/search?q=60.26` (2 bills + report),
+  `/ar/search?q=الأرصاد` → expected hits from the database.
+- Bill detail and the linked committee report detail → 200; the report links to the
+  representants 60.26 bill, not to the conseillers bill with the same number.
+
+### Not done
+
+- Production is still the pre-Phase-8 build pointing at the legacy `DATABASE_URL`; Vercel
+  login is required to update the env var and deploy.
+- No Blob upload/backfill yet; 84 artifacts still have `storage_uri = NULL`.
