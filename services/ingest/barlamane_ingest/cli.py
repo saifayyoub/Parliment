@@ -1,4 +1,4 @@
-"""CLI entry point. Offline by default; external writes require explicit flags."""
+"""CLI entry point. Offline by default; live fetch and external writes are explicit."""
 
 from __future__ import annotations
 
@@ -8,8 +8,8 @@ import os
 import sys
 from pathlib import Path
 
-from .config import DEFAULT_FIXTURE_ROOT
-from .pipeline import run_fixture_ingest
+from .config import DEFAULT_FIXTURE_ROOT, SOURCES
+from .pipeline import run_fixture_ingest, run_live_ingest
 from .postgres import PostgresWriter, require_unpooled_dsn, verify_database
 from .store import DryRunArtifactStore, VercelBlobArtifactStore
 
@@ -31,6 +31,38 @@ def build_parser() -> argparse.ArgumentParser:
         "--include-pdf-text",
         action="store_true",
         help="include extracted PDF text (low quality; never authoritative)",
+    )
+    parser.add_argument(
+        "--live",
+        action="store_true",
+        help="capture approved live pages into a cache before parsing (offline by default)",
+    )
+    parser.add_argument(
+        "--live-cache",
+        type=Path,
+        help="required with --live; cache directory outside the repository",
+    )
+    parser.add_argument(
+        "--max-pages",
+        type=int,
+        default=20,
+        help="maximum live URLs attempted per run (default: 20)",
+    )
+    parser.add_argument(
+        "--follow-links",
+        action="store_true",
+        help="with --live, follow observed hrefs from fetched HTML within approved hosts",
+    )
+    parser.add_argument(
+        "--force",
+        action="store_true",
+        help="with --live, refetch even when a valid cached response exists",
+    )
+    parser.add_argument(
+        "--sources",
+        nargs="+",
+        choices=sorted(SOURCES),
+        help="with --live, restrict the run to these approved sources",
     )
     parser.add_argument(
         "--with-blob",
@@ -68,6 +100,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.with_db and not args.with_blob:
         parser.error("--with-db requires --with-blob so raw artifacts have object storage")
+    if args.live and args.live_cache is None:
+        parser.error("--live requires --live-cache pointing outside the repository")
+    if args.max_pages < 1:
+        parser.error("--max-pages must be at least 1")
 
     try:
         artifact_store = (
@@ -75,16 +111,33 @@ def main(argv: list[str] | None = None) -> int:
             if args.with_blob
             else DryRunArtifactStore()
         )
-        report = run_fixture_ingest(
-            args.fixtures,
-            include_pdf_text=args.include_pdf_text,
-            artifact_store=artifact_store,
-        )
+        if args.live:
+            report, stats = run_live_ingest(
+                args.live_cache,
+                max_pages=args.max_pages,
+                follow_links=args.follow_links,
+                force=args.force,
+                sources=args.sources,
+                fixture_root=args.fixtures,
+                include_pdf_text=args.include_pdf_text,
+                artifact_store=artifact_store,
+            )
+            print(
+                f"live capture: {stats.fetched} fetched, {stats.cached} reused, "
+                f"{stats.unchanged} unchanged, {len(stats.errors)} errors",
+                file=sys.stderr,
+            )
+        else:
+            report = run_fixture_ingest(
+                args.fixtures,
+                include_pdf_text=args.include_pdf_text,
+                artifact_store=artifact_store,
+            )
         if args.with_db:
             PostgresWriter(_env("DATABASE_URL_UNPOOLED"), artifact_store).write(report)
-            report.mode = "fixture+blob+db"
+            report.mode = "live+blob+db" if args.live else "fixture+blob+db"
         elif args.with_blob:
-            report.mode = "fixture+blob"
+            report.mode = "live+blob" if args.live else "fixture+blob"
     except ValueError as exc:
         parser.error(str(exc))
 
@@ -96,7 +149,8 @@ def main(argv: list[str] | None = None) -> int:
         print(
             f"wrote {args.out}: {len(report.raw_artifacts)} artifacts, "
             f"{len(report.sittings)} sittings, {len(report.questions)} questions, "
-            f"{len(report.gazettes)} gazette issues",
+            f"{len(report.gazettes)} gazette issues, {len(report.bills)} bills, "
+            f"{len(report.reports)} reports",
             file=sys.stderr,
         )
     else:

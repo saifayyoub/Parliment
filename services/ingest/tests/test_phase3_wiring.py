@@ -142,6 +142,17 @@ class FakeCursor:
             "id", "chamber_id", "issue_number", "published_date", "index_text_ar",
             "document_id", "source_url", "source_fetched_at", "raw_artifact_id",
         ),
+        "bills": (
+            "id", "chamber_id", "bill_number_ar", "title_ar", "title_fr", "origin",
+            "stage_label_ar", "source_url", "source_fetched_at", "raw_artifact_id",
+            "extraction_quality", "needs_review",
+        ),
+        "reports": (
+            "id", "chamber_id", "report_kind", "title_ar", "title_fr", "section_label_ar",
+            "committee_name_ar", "published_date", "bill_id", "document_id", "source_url",
+            "source_fetched_at", "raw_artifact_id", "extraction_quality", "needs_review",
+        ),
+        "bill_documents": ("bill_id", "document_id", "role"),
         "sitting_documents": ("sitting_id", "document_id", "role"),
         "source_assertions": (
             "entity_table", "entity_id", "field", "value_json", "source_url",
@@ -153,6 +164,8 @@ class FakeCursor:
         "sittings": 10,
         "questions": 10,
         "gazette_issues": 5,
+        "bills": 6,
+        "reports": 9,
     }
 
     def __init__(self, db: "FakeDatabase") -> None:
@@ -184,6 +197,10 @@ class FakeCursor:
             self._select("questions", "source_url", params[0])
         elif query.startswith("SELECT id FROM gazette_issues WHERE source_url"):
             self._select("gazette_issues", "source_url", params[0])
+        elif query.startswith("SELECT id FROM bills WHERE source_url"):
+            self._select("bills", "source_url", params[0])
+        elif query.startswith("SELECT id FROM reports WHERE source_url"):
+            self._select("reports", "source_url", params[0])
         elif query.startswith("SELECT id FROM sittings WHERE chamber_id"):
             self._select_by(lambda row: (
                 row["chamber_id"] == params[0]
@@ -200,6 +217,10 @@ class FakeCursor:
             self._select_by(lambda row: (
                 row["chamber_id"] == params[0] and row["issue_number"] == params[1]
             ), "gazette_issues")
+        elif query.startswith("SELECT id FROM bills WHERE chamber_id"):
+            self._select_by(lambda row: (
+                row["chamber_id"] == params[0] and row["bill_number_ar"] == params[1]
+            ), "bills")
         elif query.startswith("INSERT INTO "):
             self._insert(query.split()[2], params)
         else:
@@ -217,17 +238,14 @@ class FakeCursor:
 
     def _insert(self, table: str, params: tuple) -> None:
         fields = self.FIELDS[table]
-        values = (
-            params
-            if table in {"sitting_documents", "source_assertions"}
-            else (uuid.uuid4().hex, *params)
-        )
+        no_id = {"sitting_documents", "bill_documents", "source_assertions"}
+        values = params if table in no_id else (uuid.uuid4().hex, *params)
         row = dict(zip(fields, values))
         if table in {"sources", "chambers", "raw_artifacts"}:
             key = params[0]
         elif table in self.SOURCE_URL_INDEX:
             key = params[self.SOURCE_URL_INDEX[table]]
-        elif table == "sitting_documents":
+        elif table in {"sitting_documents", "bill_documents"}:
             key = tuple(params[:3])
         else:
             key = (params[0], str(params[1]), params[2], str(params[3]))
@@ -243,9 +261,7 @@ class FakeCursor:
             return
 
         self.db.tables[table][key] = row
-        self._result = [(row["id"],)] if table not in {
-            "sitting_documents", "source_assertions"
-        } else []
+        self._result = [(row["id"],)] if table not in no_id else []
 
 
 class FakeDatabase:
@@ -286,6 +302,9 @@ class PostgresWriterTests(unittest.TestCase):
         self.assertEqual(first, second)
         self.assertGreater(first["sittings"], 0)
         self.assertGreater(first["source_assertions"], 0)
+        self.assertGreater(first["bills"], 0)
+        self.assertGreater(first["bill_documents"], 0)
+        self.assertGreater(first["reports"], 0)
         for row in fake_db.tables["sittings"].values():
             self.assertTrue(row["needs_review"])
             self.assertFalse(row["ocr_applied"])
@@ -293,6 +312,26 @@ class PostgresWriterTests(unittest.TestCase):
             self.assertIn(row["extraction_quality"], {"low", "unverified"})
             self.assertTrue(row["needs_review"])
             self.assertFalse(row["ocr_applied"])
+
+        committee_reports = [
+            row
+            for row in fake_db.tables["reports"].values()
+            if row["report_kind"] == "committee"
+        ]
+        self.assertEqual(len(committee_reports), 2)
+        linked = [row for row in committee_reports if row["bill_id"]]
+        self.assertEqual(len(linked), 1)
+        linked_bill = next(
+            row
+            for row in fake_db.tables["bills"].values()
+            if row["id"] == linked[0]["bill_id"]
+        )
+        self.assertEqual(linked_bill["bill_number_ar"], "60.26")
+        self.assertEqual(linked_bill["chamber_id"], linked[0]["chamber_id"])
+        self.assertIn(
+            linked[0]["document_id"],
+            {row["id"] for row in fake_db.tables["documents"].values()},
+        )
 
 
 class WritePlanTests(unittest.TestCase):

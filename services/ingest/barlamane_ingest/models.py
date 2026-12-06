@@ -126,6 +126,44 @@ class GazetteRecord:
 
 
 @dataclass(frozen=True)
+class BillRecord:
+    chamber_code: str
+    source_url: str
+    source_fetched_at: str
+    raw_sha256: str
+    entity_ref: str = ""
+    bill_number_ar: str | None = None
+    title_ar: str | None = None
+    title_fr: str | None = None
+    origin: str | None = None
+    stage_label_ar: str | None = None
+    context: dict[str, str | None] = field(default_factory=dict)
+    extraction_quality: str = "medium"
+    needs_review: bool = True
+    documents: list[ExtractedDocument] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class ReportRecord:
+    chamber_code: str
+    report_kind: str
+    source_url: str
+    source_fetched_at: str
+    raw_sha256: str
+    entity_ref: str = ""
+    title_ar: str | None = None
+    title_fr: str | None = None
+    section_label_ar: str | None = None
+    committee_name_ar: str | None = None
+    published_date: str | None = None
+    bill_number_ar: str | None = None
+    context: dict[str, str | None] = field(default_factory=dict)
+    extraction_quality: str = "medium"
+    needs_review: bool = True
+    document: ExtractedDocument | None = None
+
+
+@dataclass(frozen=True)
 class PdfExtraction:
     raw_sha256: str
     page_count: int
@@ -142,6 +180,8 @@ class ParseResult:
     sittings: tuple[SittingRecord, ...] = ()
     questions: tuple[QuestionRecord, ...] = ()
     gazettes: tuple[GazetteRecord, ...] = ()
+    bills: tuple[BillRecord, ...] = ()
+    reports: tuple[ReportRecord, ...] = ()
     documents: tuple[ExtractedDocument, ...] = ()
     assertions: tuple[SourceAssertion, ...] = ()
     warnings: tuple[str, ...] = ()
@@ -156,6 +196,8 @@ class IngestReport:
     sittings: list[SittingRecord] = field(default_factory=list)
     questions: list[QuestionRecord] = field(default_factory=list)
     gazettes: list[GazetteRecord] = field(default_factory=list)
+    bills: list[BillRecord] = field(default_factory=list)
+    reports: list[ReportRecord] = field(default_factory=list)
     documents: list[ExtractedDocument] = field(default_factory=list)
     assertions: list[SourceAssertion] = field(default_factory=list)
     pdf_extractions: list[PdfExtraction] = field(default_factory=list)

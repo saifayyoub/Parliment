@@ -40,6 +40,9 @@ def build_write_plan(report: IngestReport) -> dict[str, list[dict[str, Any]]]:
         "sittings": [],
         "questions": [],
         "gazette_issues": [],
+        "bills": [],
+        "bill_documents": [],
+        "reports": [],
         "sitting_documents": [],
         "source_assertions": [],
         "warnings": [],
@@ -170,6 +173,67 @@ def build_write_plan(report: IngestReport) -> dict[str, list[dict[str, Any]]]:
                 "raw_sha256": gazette.raw_sha256,
             }
         )
+
+    bills_by_url: dict[str, dict[str, Any]] = {}
+    bill_documents: list[dict[str, Any]] = []
+    for bill in report.bills:
+        if bill.source_url in bills_by_url:
+            continue
+        if bill.raw_sha256 not in raw_by_sha:
+            plan["warnings"].append(f"bill has no observed raw artifact: {bill.source_url}")
+        bills_by_url[bill.source_url] = {
+            "entity_ref": bill.entity_ref,
+            "chamber_code": bill.chamber_code,
+            "bill_number_ar": bill.bill_number_ar,
+            "title_ar": bill.title_ar,
+            "title_fr": bill.title_fr,
+            "origin": bill.origin,
+            "stage_label_ar": bill.stage_label_ar,
+            "source_url": bill.source_url,
+            "source_fetched_at": bill.source_fetched_at,
+            "raw_sha256": bill.raw_sha256,
+            "extraction_quality": bill.extraction_quality,
+            "needs_review": bill.needs_review,
+        }
+        for document in bill.documents:
+            bill_documents.append(
+                {
+                    "bill_ref": bill.entity_ref,
+                    "source_url": document.source_url,
+                    "role": document.document_type,
+                }
+            )
+    plan["bills"] = list(bills_by_url.values())
+    plan["bill_documents"] = bill_documents
+
+    reports_by_url: dict[str, dict[str, Any]] = {}
+    for report_record in report.reports:
+        if report_record.source_url in reports_by_url:
+            continue
+        if report_record.raw_sha256 not in raw_by_sha:
+            plan["warnings"].append(
+                f"report has no observed raw artifact: {report_record.source_url}"
+            )
+        reports_by_url[report_record.source_url] = {
+            "entity_ref": report_record.entity_ref,
+            "chamber_code": report_record.chamber_code,
+            "report_kind": report_record.report_kind,
+            "title_ar": report_record.title_ar,
+            "title_fr": report_record.title_fr,
+            "section_label_ar": report_record.section_label_ar,
+            "committee_name_ar": report_record.committee_name_ar,
+            "published_date": report_record.published_date,
+            "bill_number_ar": report_record.bill_number_ar,
+            "document_url": (
+                report_record.document.source_url if report_record.document else None
+            ),
+            "source_url": report_record.source_url,
+            "source_fetched_at": report_record.source_fetched_at,
+            "raw_sha256": report_record.raw_sha256,
+            "extraction_quality": report_record.extraction_quality,
+            "needs_review": report_record.needs_review,
+        }
+    plan["reports"] = list(reports_by_url.values())
 
     for assertion in report.assertions:
         plan["source_assertions"].append(
@@ -424,6 +488,95 @@ class PostgresWriter:
                         (chamber_ids[row["chamber_code"]], row["issue_number"]),
                     )
 
+                bill_ids: dict[str, str] = {}
+                for row in plan["bills"]:
+                    bill_ids[row["entity_ref"]] = find_or_insert(
+                        "SELECT id FROM bills WHERE source_url = %s",
+                        (row["source_url"],),
+                        "INSERT INTO bills "
+                        "(chamber_id, bill_number_ar, title_ar, title_fr, origin, "
+                        "stage_label_ar, source_url, source_fetched_at, raw_artifact_id, "
+                        "extraction_quality, needs_review) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                        "ON CONFLICT DO NOTHING RETURNING id",
+                        (
+                            chamber_ids[row["chamber_code"]],
+                            row["bill_number_ar"],
+                            row["title_ar"],
+                            row["title_fr"],
+                            row["origin"],
+                            row["stage_label_ar"],
+                            row["source_url"],
+                            row["source_fetched_at"],
+                            raw_ids.get(row["raw_sha256"]),
+                            row["extraction_quality"],
+                            row["needs_review"],
+                        ),
+                        "SELECT id FROM bills WHERE source_url = %s",
+                        (row["source_url"],),
+                    )
+
+                for row in plan["bill_documents"]:
+                    bill_id = bill_ids.get(row["bill_ref"])
+                    document_id = document_ids.get(row["source_url"])
+                    if not bill_id or not document_id:
+                        report.warnings.append(
+                            f"skipped bill/document link: {row['bill_ref']} -> "
+                            f"{row['source_url']}"
+                        )
+                        continue
+                    cur.execute(
+                        "INSERT INTO bill_documents (bill_id, document_id, role) "
+                        "VALUES (%s, %s, %s) ON CONFLICT DO NOTHING",
+                        (bill_id, document_id, row["role"]),
+                    )
+
+                report_ids: dict[str, str] = {}
+                for row in plan["reports"]:
+                    bill_id = None
+                    if row["bill_number_ar"]:
+                        cur.execute(
+                            "SELECT id FROM bills WHERE chamber_id = %s "
+                            "AND bill_number_ar = %s LIMIT 1",
+                            (chamber_ids[row["chamber_code"]], row["bill_number_ar"]),
+                        )
+                        found = cur.fetchone()
+                        if found:
+                            bill_id = str(found[0])
+                    document_id = (
+                        document_ids.get(row["document_url"])
+                        if row["document_url"]
+                        else None
+                    )
+                    report_ids[row["entity_ref"]] = find_or_insert(
+                        "SELECT id FROM reports WHERE source_url = %s",
+                        (row["source_url"],),
+                        "INSERT INTO reports "
+                        "(chamber_id, report_kind, title_ar, title_fr, section_label_ar, "
+                        "committee_name_ar, published_date, bill_id, document_id, source_url, "
+                        "source_fetched_at, raw_artifact_id, extraction_quality, needs_review) "
+                        "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+                        "ON CONFLICT DO NOTHING RETURNING id",
+                        (
+                            chamber_ids[row["chamber_code"]],
+                            row["report_kind"],
+                            row["title_ar"],
+                            row["title_fr"],
+                            row["section_label_ar"],
+                            row["committee_name_ar"],
+                            row["published_date"],
+                            bill_id,
+                            document_id,
+                            row["source_url"],
+                            row["source_fetched_at"],
+                            raw_ids.get(row["raw_sha256"]),
+                            row["extraction_quality"],
+                            row["needs_review"],
+                        ),
+                        "SELECT id FROM reports WHERE source_url = %s",
+                        (row["source_url"],),
+                    )
+
                 for row in plan["sitting_documents"]:
                     sitting_id = sitting_ids.get(row["sitting_ref"])
                     document_id = document_ids.get(row["source_url"])
@@ -443,6 +596,8 @@ class PostgresWriter:
                     "sittings": sitting_ids,
                     "questions": question_ids,
                     "gazette_issues": gazette_ids,
+                    "bills": bill_ids,
+                    "reports": report_ids,
                 }
                 for row in plan["source_assertions"]:
                     entity_id = entity_ids.get(row["entity_table"], {}).get(row["entity_ref"])
@@ -488,6 +643,9 @@ def verify_database(dsn: str) -> dict[str, Any]:
                 "sitting_documents",
                 "questions",
                 "gazette_issues",
+                "bills",
+                "bill_documents",
+                "reports",
                 "source_assertions",
             ):
                 cur.execute(f"SELECT count(*) FROM {table}")
@@ -504,6 +662,16 @@ def verify_database(dsn: str) -> dict[str, Any]:
             probes["gazette_212"] = _probe(
                 cur,
                 "SELECT source_url, source_fetched_at FROM gazette_issues WHERE issue_number = 212 LIMIT 1",
+            )
+            probes["bill_60_26"] = _probe(
+                cur,
+                "SELECT source_url, source_fetched_at FROM bills "
+                "WHERE bill_number_ar = '60.26' ORDER BY source_url LIMIT 1",
+            )
+            probes["committee_report"] = _probe(
+                cur,
+                "SELECT source_url, source_fetched_at FROM reports "
+                "WHERE report_kind = 'committee' ORDER BY source_url LIMIT 1",
             )
     return {"counts": counts, "probes": probes}
 
