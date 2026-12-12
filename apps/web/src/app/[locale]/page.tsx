@@ -55,6 +55,12 @@ export default async function HomePage({ params }: Props) {
             {t("browseBills")}
           </Link>
           <Link
+            href="/guide"
+            className="rounded-lg border border-white/30 px-5 py-3 text-sm font-bold hover:bg-white/10"
+          >
+            {t("browseGuide")}
+          </Link>
+          <Link
             href="/reports"
             className="rounded-lg border border-white/30 px-5 py-3 text-sm font-bold hover:bg-white/10"
           >

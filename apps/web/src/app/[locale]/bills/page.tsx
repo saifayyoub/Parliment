@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardText, CardTitle } from "@/components/ui/card";
 import { listBills } from "@/data/repository";
+import { findBillExplanation } from "@/content/bill-explanations";
 import { Link } from "@/i18n/navigation";
 import { decodeDocumentLabel } from "@/lib/utils";
 
@@ -79,6 +80,7 @@ export default async function BillsPage({ params, searchParams }: Props) {
         <ul className="space-y-4">
           {visible.map((bill) => {
             const title = locale === "ar" ? bill.titleAr : bill.titleFr ?? bill.titleAr;
+            const explanation = findBillExplanation(bill);
             return (
               <li key={bill.id}>
                 <Card>
@@ -97,6 +99,14 @@ export default async function BillsPage({ params, searchParams }: Props) {
                       <ValueOrUnpublished value={title} dir="auto" />
                     </Link>
                   </CardTitle>
+                  {explanation ? (
+                    <p dir="rtl" className="mt-2 text-right text-sm leading-7 text-ink/80">
+                      <span className="font-semibold text-muted">
+                        {t("explain.listSummaryLabel")}{" "}
+                      </span>
+                      {explanation.summary}
+                    </p>
+                  ) : null}
                   <CardText className="mt-2">
                     <span className="text-xs font-semibold text-muted">{tc("origin")}: </span>
                     <ValueOrUnpublished value={bill.origin} dir="auto" />

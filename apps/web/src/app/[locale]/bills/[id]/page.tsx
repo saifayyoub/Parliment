@@ -7,6 +7,7 @@ import { ValueOrUnpublished } from "@/components/value-or-unpublished";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getBill } from "@/data/repository";
+import { findBillExplanation } from "@/content/bill-explanations";
 import { Link } from "@/i18n/navigation";
 import { decodeDocumentLabel } from "@/lib/utils";
 
@@ -27,9 +28,11 @@ export default async function BillDetailPage({ params }: Props) {
   const { locale, id } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "bills" });
+  const te = await getTranslations({ locale, namespace: "bills.explain" });
   const tc = await getTranslations({ locale, namespace: "common" });
   const bill = await getBill(id);
   if (!bill) notFound();
+  const explanation = findBillExplanation(bill);
 
   const heading =
     locale === "ar" ? bill.titleAr : bill.titleFr ?? bill.titleAr;
@@ -69,6 +72,44 @@ export default async function BillDetailPage({ params }: Props) {
         </dl>
         <SourceMeta {...bill} />
       </Card>
+
+      {explanation ? (
+        <section className="rounded-xl border-2 border-mint/30 bg-mint-soft/40 p-5">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="bg-mint text-white">{te("badge")}</Badge>
+            <span className="text-xs font-semibold text-muted">{te("byline")}</span>
+          </div>
+          <div dir="rtl" className="mt-4 space-y-4 text-right">
+            <p className="text-lg font-black leading-8">{explanation.summary}</p>
+            <dl className="space-y-3">
+              {[
+                { label: te("whatItChanges"), value: explanation.whatItChanges },
+                { label: te("whoItAffects"), value: explanation.whoItAffects },
+                { label: te("whyItMatters"), value: explanation.whyItMatters },
+                ...(explanation.watchFor
+                  ? [{ label: te("watchFor"), value: explanation.watchFor }]
+                  : []),
+              ].map((row) => (
+                <div key={row.label}>
+                  <dt className="text-xs font-semibold text-muted">{row.label}</dt>
+                  <dd className="mt-1 text-sm leading-8">{row.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+          <p className="mt-4 text-xs text-muted">
+            {te("official")}:{" "}
+            <a
+              href={bill.sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-semibold text-mint hover:underline"
+            >
+              {tc("viewOriginal")} ↗
+            </a>
+          </p>
+        </section>
+      ) : null}
 
       <section>
         <h2 className="mb-3 text-xl font-black">{t("relatedDocuments")}</h2>

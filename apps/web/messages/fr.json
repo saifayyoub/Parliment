@@ -11,7 +11,8 @@
     "reports": "Rapports",
     "gazette": "Bulletin officiel",
     "search": "Recherche",
-    "skipToContent": "Aller au contenu"
+    "skipToContent": "Aller au contenu",
+    "guide": "Guide débutant"
   },
   "common": {
     "officialSource": "Source officielle",
@@ -75,7 +76,8 @@
       "Le texte original fait foi ; les valeurs ne sont pas modifiées ; les corrections sont enregistrées séparément.",
       "Les valeurs non publiées restent visibles telles quelles : non publié.",
       "Les liens officiels sont repris de la source et jamais construits à partir des numéros de séance."
-    ]
+    ],
+    "browseGuide": "Guide du débutant"
   },
   "sittings": {
     "title": "Séances plénières",
@@ -101,7 +103,18 @@
     "empty": "Aucun projet de loi correspondant pour le moment.",
     "detailTitle": "Détail du projet de loi",
     "relatedDocuments": "Documents du projet",
-    "relatedReports": "Rapports liés"
+    "relatedReports": "Rapports liés",
+    "explain": {
+      "badge": "Explication pour débutants",
+      "byline": "Rédigé par Barlamane Hub — pas un texte officiel",
+      "summary": "En bref",
+      "whatItChanges": "Ce que ça change",
+      "whoItAffects": "Qui est concerné",
+      "whyItMatters": "Pourquoi c'est important",
+      "watchFor": "À suivre",
+      "official": "Référence officielle",
+      "listSummaryLabel": "En bref :"
+    }
   },
   "reports": {
     "title": "Rapports parlementaires",
@@ -203,5 +216,25 @@
       "publishedDate": "Date de publication",
       "indexTextAr": "Sommaire"
     }
+  },
+  "guide": {
+    "kicker": "À partir de zéro",
+    "title": "Guide du débutant",
+    "subtitle": "Le Parlement marocain expliqué simplement : comment un projet de loi devient une loi, qui fait quoi, et ce que veulent dire les mentions officielles.",
+    "lawPathTitle": "Comment un projet de loi devient une loi",
+    "docTypesTitle": "Les types de textes",
+    "docTypesHint": "Tous les textes ne se valent pas. Cette différence explique pourquoi certains passent vite et d'autres restent des années.",
+    "actorsTitle": "Qui fait quoi",
+    "readTitle": "Comment lire une fiche parlementaire",
+    "labelsTitle": "Décoder les mentions officielles",
+    "labelsHint": "Ces mentions sont reprises mot pour mot des sites officiels ; c'est ce que vous voyez dans le champ « étape ».",
+    "sourcesTitle": "D'où viennent les données",
+    "sourcesHint": "Chaque information renvoie à une page officielle. Voici les sources que nous lisons :",
+    "glossaryTitle": "Glossaire",
+    "glossarySubtitle": "Les termes qui reviennent dans les documents parlementaires, avec une explication courte.",
+    "glossaryCta": "Ouvrir le glossaire",
+    "backToGuide": "Retour au guide",
+    "disclaimer": "Les explications de cette page sont rédigées par Barlamane Hub pour faciliter la lecture ; ce n'est pas un texte officiel. La référence reste toujours les documents officiels et le Bulletin Officiel.",
+    "frNotice": "Ce guide est pour l'instant rédigé en arabe. La version française viendra ensuite."
   }
 }
