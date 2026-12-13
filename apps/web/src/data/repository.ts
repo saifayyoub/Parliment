@@ -238,6 +238,10 @@ function demoResult<T>(items: T[]): DataResult<T> {
   return { items, isDemo: true };
 }
 
+/** The captured snapshot has the full archive; the list pages keep the same 50-row
+ * cap as the database query so the home and index pages stay bounded. */
+const demoSittingsPage = demoSittings.slice(0, 50);
+
 function searchLabel(...parts: Array<string | null | undefined>): string {
   return parts
     .filter((part): part is string => Boolean(part && part.trim()))
@@ -256,7 +260,7 @@ async function databaseHasRecords(db: NonNullable<ReturnType<typeof getDb>>) {
 
 export async function listSittings(): Promise<DataResult<SittingRecord>> {
   const db = getDb();
-  if (!db) return demoResult(demoSittings);
+  if (!db) return demoResult(demoSittingsPage);
   try {
     const rows = await db
       .select({
@@ -278,7 +282,7 @@ export async function listSittings(): Promise<DataResult<SittingRecord>> {
       .leftJoin(chambers, eq(sittings.chamberId, chambers.id))
       .orderBy(desc(sittings.sittingDate))
       .limit(50);
-    if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoSittings);
+    if (rows.length === 0 && !(await databaseHasRecords(db))) return demoResult(demoSittingsPage);
     const docs = await sittingDocumentsFor(db);
     const corrected = await loadApprovedOverrides(
       db,
@@ -316,7 +320,7 @@ export async function listSittings(): Promise<DataResult<SittingRecord>> {
     };
   } catch (error) {
     console.error("listSittings failed, using captured fixtures", error);
-    return demoResult(demoSittings);
+    return demoResult(demoSittingsPage);
   }
 }
 
@@ -632,12 +636,60 @@ export async function listGazetteIssues(): Promise<DataResult<GazetteRecord>> {
   }
 }
 
+function demoBillSearchRecords(needle: string): SearchRecord[] {
+  return demoBills
+    .filter((b) =>
+      [b.titleAr, b.titleFr, b.billNumberAr, b.origin, b.stageLabelAr, b.chamberAr, b.chamberFr]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(needle),
+    )
+    .map((b) => ({
+      id: b.id,
+      type: "bill" as const,
+      labelAr: searchLabel(b.chamberAr, b.billNumberAr, b.titleAr),
+      labelFr: searchLabel(b.chamberFr, b.billNumberAr, b.titleFr ?? b.titleAr),
+      hrefSuffix: `/bills/${b.id}`,
+      sourceUrl: b.sourceUrl,
+      fetchedAt: b.fetchedAt,
+    }));
+}
+
+function demoReportSearchRecords(needle: string): SearchRecord[] {
+  return demoReports
+    .filter((r) =>
+      [
+        r.titleAr,
+        r.titleFr,
+        r.sectionLabelAr,
+        r.committeeNameAr,
+        r.bill?.billNumberAr,
+        r.chamberAr,
+        r.chamberFr,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLocaleLowerCase()
+        .includes(needle),
+    )
+    .map((r) => ({
+      id: r.id,
+      type: "report" as const,
+      labelAr: searchLabel(r.chamberAr, r.titleAr ?? r.committeeNameAr, r.bill?.billNumberAr),
+      labelFr: searchLabel(r.chamberFr, r.titleFr ?? r.titleAr ?? r.committeeNameAr),
+      hrefSuffix: `/reports/${r.id}`,
+      sourceUrl: r.sourceUrl,
+      fetchedAt: r.fetchedAt,
+    }));
+}
+
 export async function searchRecords(query: string): Promise<DataResult<SearchRecord>> {
   const clean = query.trim();
   if (!clean) return { items: [], isDemo: false };
+  const needle = clean.toLocaleLowerCase();
   const db = getDb();
   if (!db || !(await databaseHasRecords(db))) {
-    const needle = clean.toLocaleLowerCase();
     const items: SearchRecord[] = [
       ...demoSittings.filter((s) =>
         [s.titleAr, s.agendaTextAr, s.officialNumber?.toString()]
@@ -678,56 +730,8 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
         sourceUrl: g.sourceUrl,
         fetchedAt: g.fetchedAt,
       })),
-      ...demoBills
-        .filter((b) =>
-          [
-            b.billNumberAr,
-            b.titleAr,
-            b.titleFr,
-            b.origin,
-            b.stageLabelAr,
-            b.chamberAr,
-            b.chamberFr,
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLocaleLowerCase()
-            .includes(needle),
-        )
-        .map((b) => ({
-          id: b.id,
-          type: "bill" as const,
-          labelAr: searchLabel(b.chamberAr, b.billNumberAr, b.titleAr),
-          labelFr: searchLabel(b.chamberFr, b.billNumberAr, b.titleFr ?? b.titleAr),
-          hrefSuffix: `/bills/${b.id}`,
-          sourceUrl: b.sourceUrl,
-          fetchedAt: b.fetchedAt,
-        })),
-      ...demoReports
-        .filter((r) =>
-          [
-            r.titleAr,
-            r.titleFr,
-            r.sectionLabelAr,
-            r.committeeNameAr,
-            r.bill?.billNumberAr,
-            r.chamberAr,
-            r.chamberFr,
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLocaleLowerCase()
-            .includes(needle),
-        )
-        .map((r) => ({
-          id: r.id,
-          type: "report" as const,
-          labelAr: searchLabel(r.chamberAr, r.titleAr ?? r.committeeNameAr, r.bill?.billNumberAr),
-          labelFr: searchLabel(r.chamberFr, r.titleFr ?? r.titleAr ?? r.committeeNameAr),
-          hrefSuffix: `/reports/${r.id}`,
-          sourceUrl: r.sourceUrl,
-          fetchedAt: r.fetchedAt,
-        })),
+      ...demoBillSearchRecords(needle),
+      ...demoReportSearchRecords(needle),
     ];
     return demoResult(items);
   }
@@ -842,6 +846,11 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
       console.error("searchRecords reports failed", error);
     }
 
+    // The legacy production database already has sittings/questions/gazette rows but
+    // no bills or reports. Keep the captured Phase 7 snapshot searchable in that case.
+    const fixtureBills = billRows.length === 0 ? demoBillSearchRecords(needle) : [];
+    const fixtureReports = reportRows.length === 0 ? demoReportSearchRecords(needle) : [];
+
     const sittingCorrections = await loadApprovedOverrides(
       db,
       "sittings",
@@ -859,7 +868,7 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
     );
 
     return {
-      isDemo: false,
+      isDemo: fixtureBills.length > 0 || fixtureReports.length > 0,
       items: [
         ...sittingRows.map((row) => {
           const corrected = applyApprovedOverrides(
@@ -936,6 +945,8 @@ export async function searchRecords(query: string): Promise<DataResult<SearchRec
             fetchedAt: iso(row.sourceFetchedAt) ?? "",
           };
         }),
+        ...fixtureBills,
+        ...fixtureReports,
       ],
     };
   } catch (error) {
