@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { demoBills, demoReports } from "../src/data/demo-data.ts";
+import {
+  snapshotBills as demoBills,
+  snapshotGazetteIssues as demoGazetteIssues,
+  snapshotQuestions as demoQuestions,
+  snapshotReports as demoReports,
+  snapshotSittings as demoSittings,
+} from "../src/data/snapshot-data.ts";
 
 const OFFICIAL_HOSTS = new Set([
   "chambredesrepresentants.ma",
@@ -28,6 +34,14 @@ test("phase 7 demo records keep observed provenance", () => {
     assert.ok(!Number.isNaN(Date.parse(report.fetchedAt)));
     if (report.document) assertOfficialSource(report.document.sourceUrl);
   }
+});
+
+test("phase 7 snapshot keeps the full captured record counts", () => {
+  assert.equal(demoSittings.length, 149);
+  assert.equal(demoQuestions.length, 2);
+  assert.equal(demoBills.length, 32);
+  assert.equal(demoReports.length, 96);
+  assert.equal(demoGazetteIssues.length, 1);
 });
 
 test("phase 7 demo ids are unique", () => {
